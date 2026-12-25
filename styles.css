@@ -1,0 +1,23 @@
+:root{--bg:#0b1220;--card:#121c30;--ink:#e8eef8;--mut:#9db0cc;--acc:#38bdf8;--warn:#fbbf24;--bad:#f87171;--ok:#34d399;--line:#24334f}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header,main,footer,nav{max-width:1140px;margin:auto;padding:0 20px}
+h1{font-size:44px;margin:28px 0 4px;letter-spacing:-.5px}.tag{font-size:19px;color:var(--mut);margin:0 0 14px}
+.badge{border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--card);padding:10px 14px;border-radius:8px;color:var(--mut)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px auto}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit}
+button.active{background:var(--acc);color:#06202f;font-weight:700}.toggle{color:var(--mut);font-size:14px;margin-left:auto}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 16px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.metric b{font-size:30px;display:block}.metric span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+canvas{width:100%;height:auto}.note,.legend{color:var(--mut);font-size:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 14px;vertical-align:-1px}
+.sw.line{background:var(--acc)}.sw.alarm{background:var(--warn)}.sw.leak{background:var(--bad)}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.p1{color:var(--bad);font-weight:700}.p2{color:var(--warn)}.p3{color:var(--mut)}
+.hit{color:var(--ok)}.miss{color:var(--bad)}footer{color:var(--mut);padding:24px 20px 40px;font-size:14px}
+code{background:#0b1220;padding:1px 6px;border-radius:5px}
+
+section[aria-labelledby="ledger-h"] table{min-width:0}section[aria-labelledby="ledger-h"] th{text-transform:none;letter-spacing:0;white-space:normal}section[aria-labelledby="ledger-h"] td{white-space:normal}

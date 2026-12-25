@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PipePulse — night-flow leak dispatch queue</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header>
+  <h1>PipePulse</h1>
+  <p class="tag">District night-flow anomaly detection → crew dispatch queue ranked by expected water saved.</p>
+  <p class="badge real">Validated on real labeled benchmark data: BattLeDIM L-Town (Zenodo 10.5281/zenodo.4017659, CC BY 4.0).
+  L-Town is a simulated network with labeled leaks — not a live city feed. Houston figures in the writeup are cited context, not measurements.</p>
+</header>
+<nav>
+  <button data-view="2019" class="active">Held-out 2019 queue</button>
+  <button data-view="2018">2018 (threshold frozen here)</button>
+  <button data-view="sim">Synthetic district demo</button>
+  <label class="toggle"><input type="checkbox" id="showLabels" checked> show ground-truth leak starts (post-hoc, evaluation only)</label>
+</nav>
+<main>
+<section class="card" aria-labelledby="ledger-h"><h2 id="ledger-h">Honesty ledger — close the loop in 90 seconds</h2><table><caption>Claim, evidence, abstention, and falsifier — checkable on this page</caption><tbody><tr><th scope="row">Try this</th><td>Toggle ground-truth labels off, read the ranked 2019 queue, then toggle them back on. The queue was ranked without them.</td></tr><tr><th scope="row">Evidence</th><td>Held-out 2019: 16 alarms, 12/19 leaks, precision 0.75, precision@10 9/10 in the ranked queue (retrospective), median delay 4 d. Naive threshold: 28 alarms, 4/10.</td></tr><tr><th scope="row">We abstain when</th><td>Robust z &lt; 1.5 or the 10-night crew cooldown is active: no dispatch is recommended. District + week only — never a pinpoint pipe.</td></tr><tr><th scope="row">Falsifier</th><td>Run <code>node scripts/evaluate.js</code>. If queue precision@10 is not 9/10 vs the naive 4/10 at fixed crew capacity, the headline claim dies.</td></tr></tbody></table></section>
+
+  <section id="metrics" aria-label="Validation metrics"></section>
+  <section class="card"><h2 id="chartTitle">Night flow (02:00–05:00 mean, m³/h)</h2>
+    <canvas id="chart" width="1100" height="320"></canvas>
+    <p class="legend"><span class="sw line"></span> total night flow (p227+p235)
+      <span class="sw alarm"></span> dispatch alarm (z ≥ 1.5, 10-night cooldown)
+      <span class="sw leak"></span> labeled leak start</p></section>
+  <section class="card"><h2>Ranked dispatch queue</h2>
+    <p class="note">Expected saved = excess night flow × 24 h × 14-day horizon × ranking weight z/(z+1.5).
+    The weight is a ranking proxy, <b>not</b> a calibrated probability. Detection + ranking only — PipePulse does not pinpoint the leaking pipe.</p>
+    <div class="tablewrap"><table id="queue"><thead><tr>
+      <th>#</th><th>Date / night</th><th>District sensor</th><th>z</th><th>Excess m³/h</th>
+      <th>Expected saved (14 d)</th><th>Priority</th><th id="truthHead">Ground truth (post-hoc)</th>
+    </tr></thead><tbody></tbody></table></div></section>
+  <section class="card"><h2>How it works</h2>
+    <ol>
+      <li>Each night, take mean flow 02:00–05:00 per district inlet sensor (minimum-night-flow window, when legitimate demand is lowest).</li>
+      <li>Compare the 3-night mean against an adaptive baseline: median of the trailing 28 nights (excluding the last 2), scaled by MAD — so seasonal drift and slow background leakage don't trip a fixed threshold.</li>
+      <li>Alarm when the worst district's robust z ≥ 1.5, at most once per 10 nights (crew capacity). Threshold frozen on 2018, applied unchanged to 2019.</li>
+      <li>Rank alarms by expected water saved so a crew with k dispatches spends them where the water is.</li>
+    </ol>
+    <p class="note">Full protocol, baselines, and limits: <code>README.md</code> · metrics recomputed by <code>node scripts/evaluate.js</code> · tests: <code>node --test</code></p>
+  </section>
+</main>
+<footer>PipePulse · Smart Infrastructure (GIL) entry · AI-use disclosure in README/writeup · No live city data is used or claimed.</footer>
+<script src="src/data.js"></script>
+<script src="src/pipepulse.js"></script>
+<script src="src/app.js"></script>
+</body></html>

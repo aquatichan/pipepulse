@@ -1,0 +1,400 @@
+{
+  "generatedFrom": "src/data.js via scripts/evaluate.js",
+  "config": {
+    "baselineWindowNights": 28,
+    "baselineGapNights": 2,
+    "smoothNights": 3,
+    "minBaselineNights": 14,
+    "scaleFloorM3h": 2,
+    "alarmThresholdZ": 1.5,
+    "cooldownNights": 10,
+    "matchWindowDays": 21,
+    "horizonDays": 14
+  },
+  "protocol": "Detector config + z>=1.5 frozen on 2018 (max event-F1); applied unchanged to held-out 2019. Alarm = detection if labeled leak started 0-21d earlier; each leak matched once; 10-night cooldown.",
+  "2018_train": {
+    "pipepulse": {
+      "alarms": 12,
+      "events": 14,
+      "tp": 10,
+      "fp": 2,
+      "precision": 0.833,
+      "recall": 0.714,
+      "medianDelayDays": 5,
+      "precisionAt10": {
+        "k": 10,
+        "tp": 8,
+        "precision": 0.8
+      },
+      "queue": [
+        {
+          "rank": 1,
+          "date": "2018-05-26",
+          "district": "p235",
+          "z": 2.92,
+          "excessM3h": 48.2,
+          "expectedSavedM3": 10701,
+          "priority": "P1 — dispatch now"
+        },
+        {
+          "rank": 2,
+          "date": "2018-05-15",
+          "district": "p235",
+          "z": 3.29,
+          "excessM3h": 20.3,
+          "expectedSavedM3": 4692,
+          "priority": "P1 — dispatch now"
+        },
+        {
+          "rank": 3,
+          "date": "2018-03-19",
+          "district": "p227",
+          "z": 1.9,
+          "excessM3h": 20.6,
+          "expectedSavedM3": 3864,
+          "priority": "P1 — dispatch now"
+        },
+        {
+          "rank": 4,
+          "date": "2018-03-08",
+          "district": "p227",
+          "z": 2.28,
+          "excessM3h": 15.6,
+          "expectedSavedM3": 3159,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 5,
+          "date": "2018-02-25",
+          "district": "p235",
+          "z": 1.98,
+          "excessM3h": 13.1,
+          "expectedSavedM3": 2504,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 6,
+          "date": "2018-02-03",
+          "district": "p235",
+          "z": 2.59,
+          "excessM3h": 11.3,
+          "expectedSavedM3": 2400,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 7,
+          "date": "2018-11-04",
+          "district": "p235",
+          "z": 1.97,
+          "excessM3h": 11.8,
+          "expectedSavedM3": 2250,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 8,
+          "date": "2018-10-06",
+          "district": "p227",
+          "z": 1.62,
+          "excessM3h": 11,
+          "expectedSavedM3": 1926,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 9,
+          "date": "2018-07-08",
+          "district": "p235",
+          "z": 1.56,
+          "excessM3h": 9.1,
+          "expectedSavedM3": 1551,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 10,
+          "date": "2018-08-04",
+          "district": "p235",
+          "z": 1.84,
+          "excessM3h": 7.7,
+          "expectedSavedM3": 1429,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 11,
+          "date": "2018-05-04",
+          "district": "p235",
+          "z": 1.72,
+          "excessM3h": 7.1,
+          "expectedSavedM3": 1271,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 12,
+          "date": "2018-08-18",
+          "district": "p235",
+          "z": 1.8,
+          "excessM3h": 6.5,
+          "expectedSavedM3": 1195,
+          "priority": "P3 — inspect / monitor"
+        }
+      ]
+    },
+    "naiveFixedThreshold": {
+      "alarms": 15,
+      "events": 14,
+      "tp": 9,
+      "fp": 6,
+      "precision": 0.6,
+      "recall": 0.643,
+      "medianDelayDays": 3,
+      "precisionAt10": {
+        "k": 10,
+        "tp": 6,
+        "precision": 0.6
+      }
+    },
+    "missedEvents": [
+      {
+        "id": "p257",
+        "start": "2018-01-08",
+        "type": "incipient"
+      },
+      {
+        "id": "p461",
+        "start": "2018-01-23",
+        "type": "incipient"
+      },
+      {
+        "id": "p866",
+        "start": "2018-06-01",
+        "type": "abrupt"
+      },
+      {
+        "id": "p31",
+        "start": "2018-06-28",
+        "type": "incipient"
+      }
+    ],
+    "falseAlarmDates": [
+      "2018-03-19",
+      "2018-05-15"
+    ]
+  },
+  "2019_heldout": {
+    "pipepulse": {
+      "alarms": 16,
+      "events": 19,
+      "tp": 12,
+      "fp": 4,
+      "precision": 0.75,
+      "recall": 0.632,
+      "medianDelayDays": 4,
+      "precisionAt10": {
+        "k": 10,
+        "tp": 9,
+        "precision": 0.9
+      },
+      "queue": [
+        {
+          "rank": 1,
+          "date": "2019-01-28",
+          "district": "p227",
+          "z": 3.84,
+          "excessM3h": 26.9,
+          "expectedSavedM3": 6502,
+          "priority": "P1 — dispatch now"
+        },
+        {
+          "rank": 2,
+          "date": "2019-01-17",
+          "district": "p235",
+          "z": 4.37,
+          "excessM3h": 13.5,
+          "expectedSavedM3": 3378,
+          "priority": "P1 — dispatch now"
+        },
+        {
+          "rank": 3,
+          "date": "2019-04-22",
+          "district": "p227",
+          "z": 2.4,
+          "excessM3h": 14.5,
+          "expectedSavedM3": 3008,
+          "priority": "P1 — dispatch now"
+        },
+        {
+          "rank": 4,
+          "date": "2019-06-16",
+          "district": "p235",
+          "z": 1.54,
+          "excessM3h": 15.2,
+          "expectedSavedM3": 2593,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 5,
+          "date": "2019-09-15",
+          "district": "p235",
+          "z": 1.69,
+          "excessM3h": 12.1,
+          "expectedSavedM3": 2148,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 6,
+          "date": "2019-11-24",
+          "district": "p235",
+          "z": 1.73,
+          "excessM3h": 11.3,
+          "expectedSavedM3": 2041,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 7,
+          "date": "2019-03-31",
+          "district": "p235",
+          "z": 1.73,
+          "excessM3h": 11.1,
+          "expectedSavedM3": 1998,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 8,
+          "date": "2019-11-02",
+          "district": "p227",
+          "z": 1.54,
+          "excessM3h": 11,
+          "expectedSavedM3": 1881,
+          "priority": "P2 — dispatch this week"
+        },
+        {
+          "rank": 9,
+          "date": "2019-09-03",
+          "district": "p227",
+          "z": 1.5,
+          "excessM3h": 11,
+          "expectedSavedM3": 1848,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 10,
+          "date": "2019-03-03",
+          "district": "p235",
+          "z": 2.14,
+          "excessM3h": 8.9,
+          "expectedSavedM3": 1753,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 11,
+          "date": "2019-03-19",
+          "district": "p235",
+          "z": 1.8,
+          "excessM3h": 8,
+          "expectedSavedM3": 1468,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 12,
+          "date": "2019-12-08",
+          "district": "p235",
+          "z": 1.76,
+          "excessM3h": 7.8,
+          "expectedSavedM3": 1422,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 13,
+          "date": "2019-08-12",
+          "district": "p227",
+          "z": 2.36,
+          "excessM3h": 6.8,
+          "expectedSavedM3": 1393,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 14,
+          "date": "2019-12-22",
+          "district": "p235",
+          "z": 2.16,
+          "excessM3h": 6.3,
+          "expectedSavedM3": 1257,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 15,
+          "date": "2019-10-21",
+          "district": "p235",
+          "z": 1.73,
+          "excessM3h": 6.9,
+          "expectedSavedM3": 1245,
+          "priority": "P3 — inspect / monitor"
+        },
+        {
+          "rank": 16,
+          "date": "2019-08-23",
+          "district": "p235",
+          "z": 1.55,
+          "excessM3h": 7.3,
+          "expectedSavedM3": 1238,
+          "priority": "P3 — inspect / monitor"
+        }
+      ]
+    },
+    "naiveFixedThreshold": {
+      "alarms": 28,
+      "events": 19,
+      "tp": 18,
+      "fp": 10,
+      "precision": 0.643,
+      "recall": 0.947,
+      "medianDelayDays": 6.5,
+      "precisionAt10": {
+        "k": 10,
+        "tp": 4,
+        "precision": 0.4
+      }
+    },
+    "missedEvents": [
+      {
+        "id": "p280",
+        "start": "2019-02-10",
+        "type": "abrupt"
+      },
+      {
+        "id": "p514",
+        "start": "2019-04-02",
+        "type": "abrupt"
+      },
+      {
+        "id": "p193",
+        "start": "2019-05-19",
+        "type": "incipient"
+      },
+      {
+        "id": "p277",
+        "start": "2019-05-30",
+        "type": "incipient"
+      },
+      {
+        "id": "p680",
+        "start": "2019-07-10",
+        "type": "abrupt"
+      },
+      {
+        "id": "p586",
+        "start": "2019-07-26",
+        "type": "incipient"
+      },
+      {
+        "id": "p455",
+        "start": "2019-10-03",
+        "type": "incipient"
+      }
+    ],
+    "falseAlarmDates": [
+      "2019-03-19",
+      "2019-09-03",
+      "2019-12-08",
+      "2019-12-22"
+    ]
+  }
+}
