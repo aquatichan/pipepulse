@@ -14,7 +14,7 @@ you say the number.
 | 1:00 | **Full-screen slide 2**, the random-date test (let it breathe) | "Our first version found twelve of nineteen leaks, and we were happy. Then we asked what random dates would score. Twelve point two. ... We were no better than luck." |
 | 1:12 | Misses. Open the first version, click Subtract the pumped water | "We tightened the window to one week and built a simpler rule. We also took out water pumped to another area, so the signal tracks leaks better: 0.86 to 0.95." |
 | 1:23 | Test results. Reveal the answers, then the histogram | "Now hide the answers and check. Eight of the top ten were real. And only 131 of ten thousand random calendars did as well as us." |
-| 1:40 | **Full-screen slide 3**, published results redrawn | "Researchers have tested this same town. Their best teams found up to 65 percent of leaks, They had to locate each within 300 metres, but had longer to report it than our one week. So we don't rank ourselves against them." |
+| 1:40 | **Full-screen slide 3**, published results redrawn | "Researchers have tested this same town. Their best teams found up to 65 percent of leaks. They had to locate each within 300 metres, but had longer to report it than our one week. So we don't rank ourselves against them." |
 | 1:53 | How it works, What it cannot do | "The limits. It found nine of nineteen leaks in their first week. It can't say which pipe. And with one or two nights of smoothing instead of three, it's no better than random." |
 | 2:04 | Crew sheet | "What it gives a crew is one page: when to look, and what it doesn't know." |
 
