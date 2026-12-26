@@ -81,8 +81,17 @@ const helpers = () => addEventListener('DOMContentLoaded', () => {
   /* Zoom in at time s, then mark once the zoom has landed. */
   const focus = async (s, t, scale, shape, around) => { await at(s); await zoom(around || t, scale); await p.waitForTimeout(760); await mark(t, shape); };
   /* Mark the button, then press it. */
-  const press = async (s, sel) => { await at(s - .7); await mark(T(sel)); const q = await p.locator(sel).first().boundingBox();
-    await move(q.x + q.width / 2, q.y + q.height / 2); await at(s); await p.locator(sel).first().click(); };
+  const press = async (s, sel) => { await at(s - .7);
+    /* Measure only once any zoom-out has finished, or the box lands where the button was. */
+    await p.waitForFunction(() => !document.body.getAnimations().some(a => a.transitionProperty === 'transform'));
+    await mark(T(sel)); const q = await p.locator(sel).first().boundingBox();
+    await move(q.x + q.width / 2, q.y + q.height / 2); await at(s);
+    /* The box must still sit on the button when it is pressed, and go before the page moves. */
+    const off = await p.evaluate(sel => { const m = document.querySelector('.vo-mark'), e = document.querySelector(sel);
+      if (!m || !e) return null; const a = m.getBoundingClientRect(), b = e.getBoundingClientRect();
+      return Math.round(Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2)); }, sel);
+    if (off === null || off > 4) errors.push(`${s}s box off ${sel} by ${off}px`);
+    await p.evaluate(() => __clear()); await p.locator(sel).first().click(); };
   async function scroll(sel, offset = 90, ms = 800) {
     await wide();
     await p.evaluate(([sel, offset, ms]) => new Promise(done => {
@@ -132,7 +141,7 @@ const helpers = () => addEventListener('DOMContentLoaded', () => {
 
   // 4. How many visits
   await at(32.8); await p.evaluate(() => __clear()); await scroll('.dispatchhead', 90, 500);
-  await press(33.9, S + '[data-cap="4"]');
+  await press(34.15, S + '[data-cap="4"]');
   await focus(34.4, T(S + '[data-claim]', '3 of these 4'), 1.45);
   /* Stay zoomed: both buttons and the count stay on screen. */
   await press(36.9, S + '[data-cap="10"]');
