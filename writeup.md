@@ -7,6 +7,9 @@ No machine-learned model is used; this is data analytics on flow meters.
 On a simulated town, 9 of its 12 visits in 2019 came within a week of a new
 leak. Picking dates at random gets about 5.
 
+**Try it:** https://pipepulse-one.vercel.app  
+**Code:** https://github.com/aquatichan/pipepulse
+
 ## The problem
 
 Treated water leaks from buried pipes, and a crew cannot be everywhere. Each
