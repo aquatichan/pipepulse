@@ -26,10 +26,12 @@ window.PipePages.export = function (ctx) {
       </div>
       <div class="actions">
         <button type="button" class="primary" data-print>Print or save as PDF</button>
+      </div>
+      <details><summary>Download as a file</summary><div class="actions">
         <button type="button" data-save="csv">Download CSV</button>
         <button type="button" data-save="json">Download JSON</button>
         <button type="button" data-save="txt">Download text</button>
-      </div>
+      </div></details>
       <p class="hint" data-saved aria-live="polite"></p>
       <div class="sheet" id="sheet"></div>`,
     init(node) {

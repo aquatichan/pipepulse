@@ -50,7 +50,9 @@ window.PipePages.operate = function (ctx) {
       [`Jump (${line} sends a crew)`, n.warmup ? '—' : (step.excess > 0 ? '+' : '') + v(step.excess)]
     ];
     if (s.meter !== 'net') rows.push([`${METER[s.meter]} alone, its own jump`, m ? (m.change > 0 ? '+' : '') + v(m.change) : '—']);
-    el('[data-readings]').innerHTML = rows.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('');
+    const list = x => x.map(([k, y]) => `<div><dt>${k}</dt><dd>${y}</dd></div>`).join('');
+    el('[data-readings]').innerHTML = list(rows.slice(4, 7));
+    el('[data-more]').innerHTML = list([...rows.slice(0, 4), ...rows.slice(7)]);
   }
 
   function queue(s, r) {
@@ -84,15 +86,9 @@ window.PipePages.operate = function (ctx) {
           <button type="button" data-year="2018">2018, used to choose settings</button>
         </div>
       </div>
-      <p class="lede how">Drag across the chart or press Play. A crew is sent when night flow jumps ${P.STEP.tauM3h} m³/h (cubic metres of water per hour) or more above the week before.</p>
+      <p class="lede how">A crew is sent when night flow jumps ${P.STEP.tauM3h} m³/h (cubic metres per hour) above the week before.</p>
       <div class="bench">
         <div class="scope">
-          <canvas class="rivers-mini" aria-hidden="true"></canvas>
-          <div class="seg meters" role="group" aria-label="Meter to inspect">
-            <button type="button" data-meter="net">Watched flow</button>
-            <button type="button" data-meter="p227">Supply meter 1</button>
-            <button type="button" data-meter="p235">Supply meter 2</button>
-          </div>
           <div class="scrub">
             <canvas class="timeline" aria-hidden="true"></canvas>
             <input type="range" min="0" max="364" step="1" aria-label="Night of the year">
@@ -103,23 +99,32 @@ window.PipePages.operate = function (ctx) {
             <button type="button" data-prev>Previous visit</button>
             <button type="button" data-next>Next visit</button>
           </div>
+          <details data-meters><summary>Look at each meter</summary>
+          <canvas class="rivers-mini" aria-hidden="true"></canvas>
+          <div class="seg meters" role="group" aria-label="Meter to inspect">
+            <button type="button" data-meter="net">Watched flow</button>
+            <button type="button" data-meter="p227">Supply meter 1</button>
+            <button type="button" data-meter="p235">Supply meter 2</button>
+          </div>
+          </details>
         </div>
         <div class="inspector">
           <p class="date" data-date></p>
           <p class="status" data-status aria-live="polite"></p>
           <dl data-readings></dl>
-          <p class="hint">All flows are 2 to 5 a.m. averages in m³/h. Only the watched flow can send a crew.</p>
+          <details><summary>All readings</summary><dl data-more></dl>
+          <p class="hint">All flows are 2 to 5 a.m. averages in m³/h. Only the watched flow can send a crew. Drag across the chart to pick a night.</p></details>
         </div>
       </div>
       <div class="dispatchhead">
         <h2>Visit list: how many can your crew make?</h2>
         <div class="seg" role="group" aria-label="Crew capacity" data-caps></div>
-        <a class="button" href="#/export">Open the crew sheet</a>
       </div>
       <p class="claim" data-claim></p>
       <ol class="queue" data-queue aria-label="Visit list, most water at stake first"></ol>
-      <p class="hint" data-left></p>
-      <p class="hint">Water at stake: what the jump would add up to if it ran for 14 days. It only sets the order. It is not water saved, and not the chance of a leak.</p>`,
+      <details><summary>What "water at stake" means</summary>
+      <p class="hint">What the jump would add up to if it ran for 14 days. It only sets the order. It is not water saved, and not the chance of a leak.</p>
+      <p class="hint" data-left></p></details>`,
     init(node) {
       root = node; riversEl = el('.rivers-mini'); timelineEl = el('.timeline');
       const range = el('input[type=range]');
@@ -141,6 +146,7 @@ window.PipePages.operate = function (ctx) {
         }
         if (b.dataset.day) { stop(); setNight(+b.dataset.day); el(`[data-day="${b.dataset.day}"]`).focus({ preventScroll: true }); }
       });
+      el('[data-meters]').addEventListener('toggle', () => this.draw());
       riversEl.addEventListener('click', e => {
         const box = riversEl.getBoundingClientRect();
         store.set({ meter: riversEl.hitTest(e.clientY - box.top), night: Math.round((e.clientX - box.left) / box.width * 364) });

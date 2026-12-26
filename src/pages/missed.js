@@ -65,7 +65,7 @@ window.PipePages.missed = function (ctx) {
     title: 'Misses',
     html: `
       <h1>What it gets wrong: ${r.result.missed.length} leaks missed, ${r.result.falseAlarms.length} visits wasted.</h1>
-      <p class="lede">Simulated 2019. A leak counts as missed if no crew visit came within 7 days of its start. Choose one to see why.</p>
+      <p class="lede">Simulated 2019. Choose a case to see why.</p>
       <div class="bench">
         <div class="scope">
           <h2 data-title></h2>

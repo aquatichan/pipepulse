@@ -47,7 +47,7 @@ const pw = require(process.env.PW || 'playwright'), path = require('path');
   await at(43.5); await click(S + '[data-cap="10"]');
   await at(47, 'Simple alarm'); await nav('naive');
   await at(50); await click(S + '[data-rule="fixed"]');
-  await at(53.5); await scroll('table', 120);
+  await at(53.5); await scroll('.trade', 90);
   await at(60, 'random-dates slide'); await slide('slide-2-random.html');
   await at(72, 'Misses, pump fix'); await p.goto('file://' + root + '/index.html#/missed');
   await at(73); await click(S + 'details summary');

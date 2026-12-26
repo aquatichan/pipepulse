@@ -17,6 +17,8 @@ window.PipePages.naive = function (ctx) {
     ['Typical days from leak start to visit (median; lower is sooner)', k => runs[k].result.medianDelayDays]
   ];
 
+  const body = list => list.map(([label, f]) => `<tr><th scope="row">${label}</th><td data-col="step">${f('step')}</td><td data-col="fixed">${f('fixed')}</td></tr>`).join('');
+
   function set(next) {
     rule = next;
     const r = runs[rule];
@@ -32,7 +34,7 @@ window.PipePages.naive = function (ctx) {
     el('[data-queue]').innerHTML = M.queue(r).slice(0, 5).map(q => `<li><span>${q.rank}</span><span>${M.nice(q.date)}</span><span>${
       `jump ${q.stepM3h >= 0 ? '+' : ''}${q.stepM3h.toFixed(1)} m³/h`}</span><span>${
       r.match.has(q.index) ? 'new leak' : 'no new leak'}</span></li>`).join('');
-    el('table').dataset.active = rule;
+    U.$$(root, 'table').forEach(t => { t.dataset.active = rule; });
     draw();
   }
   function draw() {
@@ -53,18 +55,21 @@ window.PipePages.naive = function (ctx) {
       </div>
       <p class="flood"><b data-n></b><span data-line></span></p>
       <div class="squares" data-squares role="img"></div>
-      <figure><h2>Night flow climbs as real leak flow climbs</h2><canvas class="year" aria-hidden="true"></canvas>
-        <figcaption>2019, with the simulation's answers shown. Blue: night flow. Orange line: real leak flow. Orange ticks: leak starts. Triangles: crew visits, filled if they found a new leak.</figcaption></figure>
-      <p class="trade">Night flow was at or above ${P.STEP.fixedM3h} m³/h on ${runs.fixed.rows.filter(x => x.net >= P.STEP.fixedM3h).length} of ${runs.fixed.rows.length} nights, so this alarm is really a calendar: one visit every 11th night. It finds more leaks, ${runs.fixed.result.tp} against ${runs.step.result.tp}, by going ${runs.fixed.alarms.length} times. Random dates reach ${rand.fixed.mean.toFixed(1)} in ${runs.fixed.alarms.length} visits, so the extra finds come from going often, not from knowing when.</p>
+      <p class="trade">Night flow was at or above ${P.STEP.fixedM3h} m³/h on ${runs.fixed.rows.filter(x => x.net >= P.STEP.fixedM3h).length} of ${runs.fixed.rows.length} nights, so this alarm is really a calendar: one visit every 11th night. Its extra finds come from going often, not from knowing when.</p>
       <div class="scroll"><table data-active="step">
         <thead><tr><th scope="col">2019</th><th scope="col" data-col="step">PipePulse</th><th scope="col" data-col="fixed">Simple alarm</th></tr></thead>
-        <tbody>${rows.map(([label, f]) => `<tr><th scope="row">${label}</th><td data-col="step">${f('step')}</td><td data-col="fixed">${f('fixed')}</td></tr>`).join('')}</tbody>
+        <tbody>${body(rows.slice(0, 3))}</tbody>
       </table></div>
+      <details><summary>More measures, the year chart and the top visits</summary>
+      <div class="scroll"><table data-active="step"><thead><tr><th scope="col">2019</th><th scope="col" data-col="step">PipePulse</th><th scope="col" data-col="fixed">Simple alarm</th></tr></thead><tbody>${body(rows.slice(3))}</tbody></table></div>
       <p class="hint">Both methods had their settings chosen on 2018 in the same way, and both top lists are ranked by size of jump. A leak counts once, if it started 0 to 7 days before a visit.</p>
+      <figure><h2>Night flow climbs as real leak flow climbs</h2><canvas class="year" aria-hidden="true"></canvas>
+        <figcaption>2019, with the simulation's answers shown. Blue: night flow. Orange line: real leak flow. Orange ticks: leak starts. Triangles: crew visits, filled if they found a new leak.</figcaption></figure>
       <h2>Top five visits with this method</h2>
-      <ol class="mini" data-queue></ol>`,
+      <ol class="mini" data-queue></ol></details>`,
     init(node) {
       root = node; canvas = el('canvas.year');
+      el('details').addEventListener('toggle', draw);
       U.$$(root, '[data-rule]').forEach(b => b.addEventListener('click', () => set(b.dataset.rule)));
     },
     enter() { document.body.dataset.state = 'calm'; set('step'); },

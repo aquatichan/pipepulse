@@ -79,34 +79,40 @@ window.PipePages.method = function (ctx) {
         <li>A jump of ${P.STEP.tauM3h} m³/h (cubic metres per hour) or more sends a crew, then none for ${P.STEP.cooldownNights} nights.</li>
         <li>Visits are ordered by water at stake: jump × 24 hours × 14 days.</li>
       </ol>
+      <h2>What it cannot do</h2>
+      <ul class="limits">${LIMITS.map(x => `<li>${x}</li>`).join('')}</ul>
+
+      <details><summary>How the settings were chosen</summary>
       <p>One written rule chose the 3, the 7 and the 16 on 2018: the best balance of leaks reached and visits wasted, ties to the higher line. The fixed level of ${P.STEP.fixedM3h} m³/h was picked the same way. The tests rerun both searches.</p>
+      </details>
 
-      <h2>What is established, and what is ours</h2>
-      <p>Watching night inflow for leaks is established practice (<a href="https://doi.org/10.2166/hydro.2012.109" target="_blank" rel="noopener">Eliades &amp; Polycarpou, 2012</a>; <a href="https://doi.org/10.3390/w11010048" target="_blank" rel="noopener">AL-Washali et al., 2019</a>). Subtracting pumped water is ordinary water accounting. What this project adds is checking every result against random dates and cutting the visit list to what a crew can do.</p>
-
-      <h2>What a water utility would need</h2>
-      <ul class="limits">
-        <li>A flow meter on every pipe that feeds the area, and on every pipe or pump that carries water out of it.</li>
-        <li>About a year of night readings with dates of known leaks, to choose its own 3, 7 and 16. After that, a night needs the 9 nights before it.</li>
-        <li>A new trigger level. 16 m³/h fits only this simulated network.</li>
-        <li>A random-date comparison on its own records before trusting it with a crew.</li>
-      </ul>
-
-      <h2>Change the jump yourself</h2>
+      <details><summary>Change the jump yourself</summary>
       <p class="date" data-night></p>
       <label class="slider">Jump over the week before (m³/h)
         <input type="range" min="-20" max="50" step="1"></label>
       <p data-math></p>
       <p class="status" data-verdict aria-live="polite"></p>
       <button type="button" data-real>Use this night's real value</button>
+      </details>
 
-      <h2>What it reads</h2>
+      <details><summary>What it reads</summary>
       <p>BattLeDIM L-Town is a <strong>simulated</strong> water network with labeled leaks: 782 junctions, 905 pipes, 5-minute readings, 33 pressure sensors and 3 flow meters. PipePulse uses the 3 flow meters and none of the pressure sensors. No city's live data is connected.</p>
       <figure><canvas class="map" role="img" aria-label="Schematic of the benchmark network showing supply meters p227 and p235 and the pump. Grey pipes past the pump are not watched."></canvas>
         <figcaption>Where the two supply meters and the pump sit on the benchmark's network file. Pulse speed follows the selected night's inflow; direction and width are a schematic. Grey pipes are not watched.</figcaption></figure>
+      </details>
 
-      <h2>What it cannot do</h2>
-      <ul class="limits">${LIMITS.map(x => `<li>${x}</li>`).join('')}</ul>
+      <details><summary>What a water utility would need</summary>
+      <ul class="limits">
+        <li>A flow meter on every pipe that feeds the area, and on every pipe or pump that carries water out of it.</li>
+        <li>About a year of night readings with dates of known leaks, to choose its own 3, 7 and 16. After that, a night needs the 9 nights before it.</li>
+        <li>A new trigger level. 16 m³/h fits only this simulated network.</li>
+        <li>A random-date comparison on its own records before trusting it with a crew.</li>
+      </ul>
+      </details>
+
+      <details><summary>What is established, and what is ours</summary>
+      <p>Watching night inflow for leaks is established practice (<a href="https://doi.org/10.2166/hydro.2012.109" target="_blank" rel="noopener">Eliades &amp; Polycarpou, 2012</a>; <a href="https://doi.org/10.3390/w11010048" target="_blank" rel="noopener">AL-Washali et al., 2019</a>). Subtracting pumped water is ordinary water accounting. What this project adds is checking every result against random dates and cutting the visit list to what a crew can do.</p>
+      </details>
 
       <details><summary>Sources, and what each one supports</summary>
       <ol class="sources">${SOURCES.map(([cite, doi, use]) => `<li><p>${cite} <a href="https://doi.org/${doi}" rel="noopener" target="_blank">doi:${doi}</a></p><p>${use}</p></li>`).join('')}</ol></details>
@@ -116,6 +122,7 @@ window.PipePages.method = function (ctx) {
     init(node) {
       root = node;
       map = window.PipeMap(el('canvas.map'), D.network);
+      root.addEventListener('toggle', draw, true);
       el('input[type=range]').addEventListener('input', e => { offset = +e.target.value; step(); });
       el('[data-real]').addEventListener('click', () => { offset = null; step(); });
     },

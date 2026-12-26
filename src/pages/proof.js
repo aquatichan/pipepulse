@@ -59,28 +59,40 @@ window.PipePages.proof = function (ctx) {
     title: 'Test results',
     html: `
       <h1>Were the visits real? Hide the answers, then check.</h1>
-      <ol class="protocol">
-        <li><b>Choose on 2018</b>Settings come from the first simulated year.</li>
-        <li><b>Run on 2019</b>Same settings. The method never sees where the leaks are.</li>
-        <li><b>Score</b>A visit is real if a leak started in the 7 days before it. Each leak counts once.</li>
-      </ol>
+      <p class="lede">Settings were chosen on 2018, then run on 2019. A visit is real if a leak started in the 7 days before it.</p>
       <div class="dispatchhead">
         <div class="seg" role="group" aria-label="How many visits to check" data-caps></div>
         <button type="button" class="primary" data-reveal aria-pressed="false">Reveal the answers</button>
       </div>
       <p class="score" data-score aria-live="polite"></p>
       <ol class="reveal" data-queue></ol>
-      <p class="hint">Ranking adds little: ${r.result.tp} of all ${n} visits were real, about the same share as the top of the list. The value is in choosing the nights. The highlighted row is the night selected in Night by night.</p>
 
+      <p class="warn">Sensitive settings. Change one and the edge can vanish: averaging 1 or 2 nights instead of 3, a trigger of 15 instead of 16, a 4-night gap, or a 14-night pause between visits each let 27% to 62% of random calendars do as well.</p>
+
+      <h2>Random dates rarely find ${r.result.tp} leaks</h2>
+      <div class="split">
+        <figure><canvas class="hist" role="img" aria-label="${U.num(c.atLeast)} of ${U.num(c.runs)} random calendars reached ${c.hits} or more leaks"></canvas>
+          <figcaption>${U.num(c.atLeast)} of ${U.num(c.runs)} random calendars did as well (${pct(c.atLeast, c.runs)}). Bar height: how many random tries found that many leaks. Shifting PipePulse\'s own dates around the year, ${c.slide.atLeast} of ${c.slide.runs} shifts did as well (${pct(c.slide.atLeast, c.slide.runs)}).</figcaption></figure>
+      </div>
+
+      <details><summary>Roll random dates yourself</summary>
+          <p>Try it: draw ${n} random dates, at least 10 nights apart. PipePulse found ${r.result.tp} leaks.</p>
+          <button type="button" data-roll>Roll random dates</button>
+          <p class="rollresult" data-rollresult aria-live="polite">No roll yet.</p>
+          <canvas class="strip" aria-hidden="true"></canvas>
+          <p class="hint">Top marks: your random visits. Lower marks: leak starts.</p>
+      </details>
+
+      <details><summary>Allow 2 or 3 weeks instead of 1, and luck catches up</summary>
+      <div class="scroll"><table><thead><tr><th scope="col">Leak may have started up to</th><th scope="col">PipePulse, ${n} visits</th><th scope="col">Random dates</th></tr></thead><tbody>${windows}</tbody></table></div></details>
+
+      <details><summary>Scoreboard and delays</summary>
       <h2>Scoreboard, 2019</h2>
       <div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">PipePulse</th><th scope="col">Simple alarm</th></tr></thead>
         <tbody>${score.map(([k, a, b]) => `<tr><th scope="row">${k}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
       <p class="hint">Caveat: 2019 is not a fresh test year, because our first version had already been scored on it.</p>
 
-      <p class="warn">Sensitive settings. Change one and the edge can vanish: averaging 1 or 2 nights instead of 3, a trigger of 15 instead of 16, a 4-night gap, or a 14-night pause between visits each let 27% to 62% of random calendars do as well.</p>
-
-      <h2>Next to published work</h2>
-      <p class="prose">In the 2020 BattLeDIM competition on this same simulated town, the six winning teams detected 43% to 65% of 23 leaks in 2019, with 1 to 7 false alarms (<a href="https://zenodo.org/records/6641304" target="_blank" rel="noopener">Vrachimis et al., 2022</a>). Their task was harder on location: they had to point within 300 m of each leak, and were given pressure sensors as well as flow meters. It was looser on timing: a detection counted any time while the leak was still running, not only in its first week. PipePulse uses three flow meters and only says when to look. The scoring rules differ, so these numbers should not be ranked against ours.</p>
+      <p class="hint">Ranking adds little: ${r.result.tp} of all ${n} visits were real, about the same share as the top of the list. The value is in choosing the nights. The highlighted row is the night selected in Night by night.</p>
 
       <h2>${perDay[2]} of the ${delays.length} leaks found were visited 2 days after they started</h2>
       <p class="hint">Bar height: number of leaks. Below each bar: days from leak start to crew visit.</p>
@@ -88,21 +100,13 @@ window.PipePages.proof = function (ctx) {
         ${perDay.map((v, d) => `<div><span style="height:${v / Math.max(...perDay) * 90}px"></span><b>${v}</b><i>${d}d</i></div>`).join('')}
       </div>
 
-      <h2>Random dates rarely find ${r.result.tp} leaks</h2>
-      <div class="split">
-        <div>
-          <p>Try it: draw ${n} random dates, at least 10 nights apart. PipePulse found ${r.result.tp} leaks.</p>
-          <button type="button" data-roll>Roll random dates</button>
-          <p class="rollresult" data-rollresult aria-live="polite">No roll yet.</p>
-          <canvas class="strip" aria-hidden="true"></canvas>
-          <p class="hint">Top marks: your random visits. Lower marks: leak starts.</p>
-        </div>
-        <figure><canvas class="hist" role="img" aria-label="${U.num(c.atLeast)} of ${U.num(c.runs)} random calendars reached ${c.hits} or more leaks"></canvas>
-          <figcaption>${U.num(c.atLeast)} of ${U.num(c.runs)} random calendars did as well (${pct(c.atLeast, c.runs)}). Bar height: how many random tries found that many leaks. Shifting PipePulse\'s own dates around the year, ${c.slide.atLeast} of ${c.slide.runs} shifts did as well (${pct(c.slide.atLeast, c.slide.runs)}).</figcaption></figure>
-      </div>
+      </details>
 
-      <details><summary>Allow 2 or 3 weeks instead of 1, and luck catches up</summary>
-      <div class="scroll"><table><thead><tr><th scope="col">Leak may have started up to</th><th scope="col">PipePulse, ${n} visits</th><th scope="col">Random dates</th></tr></thead><tbody>${windows}</tbody></table></div></details>
+      <details><summary>Next to published work</summary>
+      <h2>Next to published work</h2>
+      <p class="prose">In the 2020 BattLeDIM competition on this same simulated town, the six winning teams detected 43% to 65% of 23 leaks in 2019, with 1 to 7 false alarms (<a href="https://zenodo.org/records/6641304" target="_blank" rel="noopener">Vrachimis et al., 2022</a>). Their task was harder on location: they had to point within 300 m of each leak, and were given pressure sensors as well as flow meters. It was looser on timing: a detection counted any time while the leak was still running, not only in its first week. PipePulse uses three flow meters and only says when to look. The scoring rules differ, so these numbers should not be ranked against ours.</p>
+
+      </details>
 
       <details><summary>Recompute it yourself</summary>
       <pre><code>node scripts/evaluate.js
@@ -111,6 +115,7 @@ node --test</code></pre></details>`,
       root = node;
       el('[data-reveal]').addEventListener('click', () => store.set({ revealed: !store.get().revealed }));
       el('[data-roll]').addEventListener('click', roll);
+      root.addEventListener('toggle', draw, true);
       root.addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b) return;
