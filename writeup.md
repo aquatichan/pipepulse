@@ -1,134 +1,144 @@
-# PipePulse: when to send the leak crew
+# PipePulse: which night should the leak crew go looking?
 
-**Track:** Infrastructure Monitoring & AI (also fits Water Resource Management).
-No machine-learned model is used; this is data analytics on flow meters.
+**Status:** working prototype on a simulated town, tested on one simulated year. Not connected to any real water system. It says *when* to look, not *where*.
 
-**PipePulse tells a water repair crew which days to go looking for a new leak.**
-On a simulated town, 9 of its 12 visits in 2019 came within a week of a new
-leak. Picking dates at random gets about 5.
-
-**Try it:** https://pipepulse-one.vercel.app  
+**Try it:** https://pipepulse-one.vercel.app
 **Code:** https://github.com/aquatichan/pipepulse
+**Track:** Infrastructure Monitoring & AI (also fits Water Resource Management). PipePulse uses a transparent rule on flow meter data, not a machine-learned model.
 
-## The problem
+## Inspiration
 
-Treated water leaks from buried pipes, and a crew cannot be everywhere. Each
-morning someone has to decide whether last night's flow is worth a visit. The
-global volume of non-revenue water (leaks, theft, metering errors and unbilled
-use together) is estimated at 126 billion m³ a year (Liemberger & Wyatt, 2019),
-roughly 50 million Olympic pools by our conversion. That is context, not water
-PipePulse has saved.
+Water utilities around the world lose or never bill an estimated 126 billion cubic metres a year (Liemberger & Wyatt, 2019). That figure covers leaks, theft, metering errors and unbilled use, so it is not all leakage. But buried leaks are part of it, and they can run unseen.
+
+Utilities already watch water entering an area in the small hours, when few people are using it (AL-Washali et al., 2019). A rise at night is a clue. It is a noisy clue, because legitimate night use changes from day to day and is hard to estimate (Tricarico et al., 2024).
+
+Now picture a crew lead at a small utility who can only spare a few leak searches. This is a user we designed for, not someone we interviewed. Each morning their question is simple: **is last night worth sending someone out, or should we save the visit?**
+
+PipePulse is built to answer that question and to show how much the answer can be trusted.
 
 ## What it does
 
-It reads the water entering an area between 02:00 and 05:00, when people use the
-least. When that flow jumps against the week before, it calls for a crew visit.
-Visits are ordered by water at stake, cut to what the crew can make, and printed
-as a sheet with its limits on it.
+PipePulse reads how much water enters a town between 2 and 5 a.m. When that flow jumps compared with the week before, it calls for a crew visit. Here is what you can click:
 
-## Innovation and creativity
+1. **Overview.** The headline result for the simulated year 2019: 9 of 12 visits came within a week of a new leak. Random dates get about 5.
+2. **Night by night.** Step through the year. On 28 January 2019 the flow is 35.7 cubic metres an hour above the week before. The line is 16, so a crew goes.
+3. **Visit list.** Say how many visits you can make. Visits are ordered by the size of the jump. Checked after the year ended, 3 of the top 4 and 8 of the top 10 found a new leak.
+4. **Simple alarm.** Compare with an alarm at a fixed flow level, and see why it is not what it seems.
+5. **Test results.** Hide the answers, reveal them, then roll random dates yourself.
+6. **Misses.** All 10 leaks it missed and all 3 wasted visits, each with a reason.
+7. **How it works** and **Crew sheet.** The rule, its limits and sources, and a one-page list you can print or download as CSV, JSON or text.
 
-Watching night flow for leaks is established practice (Eliades & Polycarpou,
-2012; AL-Washali et al., 2019), and subtracting pumped water is ordinary water
-accounting. We claim neither. What we add:
+A guided tour walks through the seven pages.
 
-- **Every result is compared with random dates.** That test showed our first
-  version was no better than luck.
-- **The output is a crew-limited visit list**, not an alarm feed.
+## How we built it
 
-## Technical implementation
+**The data** is BattLeDIM L-Town, a published simulated water network with labeled leaks (Vrachimis et al., 2020). The simulation has 33 pressure sensors and 3 flow meters. PipePulse uses only the 3 flow meters.
 
-Night flow is two supply meters minus the pump meter. A crew is sent when the
-average of the last 3 nights is at least 16 m³/h above the median of the 7
-nights before, then not again for 10 nights. One written rule chose 3, 7 and 16
-on 2018; the same settings then ran on 2019. The detector never reads the leak
-labels. 42 automated tests recompute the claims.
+**The rule** has four steps:
+
+1. Night flow is the two supply meters minus the pump that carries water on to another area.
+2. The jump is the average of the last 3 nights minus the median of the 7 nights before them.
+3. A jump of 16 cubic metres an hour or more sends a crew. No second visit for 10 nights.
+4. Visits are ordered by water at stake, estimated as jump × 24 hours × 14 days.
+
+One written rule in the code chose the settings 3, 7 and 16 using 2018. The same settings were then run on 2019. The detector never reads the leak labels.
+
+**The app** is plain JavaScript and HTML canvas. It runs offline in a browser with no server or keys. Python prepares the data, and 42 automated tests (Node's test runner) recompute the claims.
+
+## Evaluation
+
+**Main measure:** how many new leaks get a visit within their first 7 days. Each leak counts once.
+
+**Fair baseline:** random dates with the same number of visits and the same 10-night pause, drawn 10,000 times. A method that visits more often will find more leaks by chance, so the visit count has to match.
+
+We also show a fixed-level alarm, set at 57 cubic metres an hour by the same 2018 selection rule.
 
 | 2019, 19 new leaks | PipePulse | Fixed-level alarm |
 |---|---:|---:|
 | Crew visits | 12 | 33 |
-| Visits within a week of a new leak | 75% | 45% |
-| Leaks found | 9 | 15 |
-| Leaks random dates find, same visit count | 5.0 | 14.7 |
-| New leaks in the top 10, both ranked by jump after the year | 8 | 6 |
+| Leaks found in their first week | 9 | 15 |
+| Leaks random dates find with that many visits | 5.0 | 14.7 |
+| Random calendars that did at least as well | 131 of 10,000 | 5,811 of 10,000 |
+| Visits that found a new leak | 75% | 45% |
+| New leaks in the top 10 visits, ranked by jump | 8 | 6 |
 | Median days from leak start to visit | 2 | 3 |
 
-131 of 10,000 random calendars did as well as PipePulse.
+**What this means in plain words.** PipePulse's dates are clearly better than guessing on this year of data. The fixed alarm finds more leaks, but only because it goes so often. Night flow was at or above its level on all 365 nights, so in effect it is a calendar: one visit every 11th night.
 
-The fixed level is 57 m³/h, and night flow was at or above it on all 365 nights
-of 2019. That alarm is in effect a calendar, one visit every 11th night.
+The price of fewer visits is coverage. PipePulse reaches 9 leaks in their first week, not 15.
 
-**Next to published work.** In the 2020 BattLeDIM competition on the same
-simulated town, the six winning teams detected 43% to 65% of 23 leaks (19 new in
-2019 and 4 carried over), with 1 to 7 false alarms (Vrachimis et al., 2022).
-Their task was harder on location: they had to point within 300 m of each leak,
-and were given pressure sensors as well as flow meters. It was looser on timing:
-a detection counted any time while the leak was still running. Scored that loose
-way on the 19 new leaks, our 12 visits reach 12 and random dates average 11.6,
-so the timing rules are not comparable and we do not rank against them. A later
-pressure-based method reports identifying every leak in this benchmark (Daniel
-et al., 2022).
+**Next to published work.** In the 2020 BattLeDIM competition on the same simulated town, the six winning teams detected 43% to 65% of 23 leaks, with 1 to 7 false alarms (Vrachimis et al., 2022). We do not rank ourselves against them. They had to locate each leak within 300 metres and had pressure sensors, which is harder. They could also report a leak any time it was still running, which is easier than our one-week rule. A later pressure-based method reports identifying every leak in this dataset and locating them within 374 metres (Daniel et al., 2022). That is far stronger than PipePulse at finding leaks.
 
-## Engineering feasibility
+## Where it fails
 
-A utility would need:
+- **It misses most of what matters for location.** It cannot say which pipe, street or neighbourhood.
+- **It misses 10 of 19 new leaks** in their first week.
+- **It is sensitive to its settings.** With 1 or 2 nights of averaging instead of 3, a trigger of 15, a 4-night gap before the comparison week, or a 14-night pause, 27% to 62% of random calendars do as well. As built, it is 1.3%.
+- **The edge is only in the first week.** If a hit can be 14 or 21 days late, random dates catch up.
+- **Part of the town is unwatched.** Pipes past the pump are left out, and 2 of the 19 leaks are there.
+- **The test is small.** One simulated network, one scored year, 12 visits.
+- **2019 was not a fresh test.** Our first version had already been scored on it, and we chose the one-week window after that.
+- **The trigger does not transfer.** 16 cubic metres an hour fits this network only.
+- **Water at stake is an estimate.** No water has been saved and nothing has been repaired.
 
-- a flow meter on every pipe feeding the area and every pipe or pump leaving it;
-- about a year of night readings with dates of known leaks, to choose its own
-  settings, then the 9 previous nights for each new decision;
-- its own trigger level (16 m³/h fits only this network);
-- a random-date comparison on its own records before trusting it.
+## Who benefits, and who could be harmed
 
-It is plain JavaScript that runs offline in a browser, with no server or keys.
-**The main risk:** the result depends on its settings. Changing one of them
-(1 or 2 nights of smoothing, a trigger of 15, a 4-night gap, or a 14-night pause)
-lets 27% to 62% of random calendars do as well, against 1.3% as built.
+**Who could benefit:** a utility with meters but few crews could spend visits on nights with a reason behind them. Catching leaks sooner would save treated water and the energy used to pump it. We have not measured either.
 
-## Sustainability and societal impact
+**Who could be harmed:** if a team treated a quiet screen as "no leaks", a real leak could run longer. People served past the pump would get no attention from this tool at all. A false alarm also costs a crew a visit another job needed. That is why the crew sheet prints its limits next to the list, and why PipePulse should sit beside existing leak reports and inspections, never replace them.
 
-For a utility manager: 12 visits instead of 33, with 75% of them near a new leak
-against 45%. The cost of that restraint is coverage: 9 leaks found in their
-first week against 15. No water has been saved and nothing was repaired.
+PipePulse uses area-wide flow totals. It has no household data.
 
-## Limits
+## What a utility would need
 
-- One simulated network and one scored year. The evidence is modest.
-- It misses 10 of 19 new leaks in their first week.
-- At 14 or 21 days, random dates catch up. The 7-day window was chosen after the
-  first version had been scored on 2019, and a 14-day window would have made the
-  2018 rule pick different settings.
-- It does not say which pipe, and does not watch the area past the pump.
-- 2019 had been scored by the first version, so it is not a fresh test year.
-- Water at stake is an estimate (jump × 24 h × 14 days), not water saved.
+- A flow meter on every pipe feeding the area and every pipe or pump leaving it.
+- About a year of night readings with dates of known leaks, to choose its own settings.
+- The 9 previous nights for each new decision.
+- A random-date comparison on its own records before trusting it with a crew.
 
-## The mistake we found and fixed
+## Challenges, and the mistake we found
 
-Our first version found 12 of 19 leaks. Random dates at the same count averaged
-12.2: a 21-day window made almost any date a hit. We switched to a 7-day window
-and a simpler jump rule, and subtracted the pumped water we had left in. The
-subtraction alone does not fix the first version (13 of 19, random 14.4). It does
-make night flow track real leak flow more closely (correlation 0.95, up from
-0.86), and with the pumped water left in, tuning the new rule on 2018 finds only
-6 of 19 on 2019.
+Our first version found 12 of 19 leaks, and it looked like a success. Then we scored random dates the same way. At the same 16 visits they averaged **12.2**. We were no better than luck.
 
-## Built with
+The main reason was generous scoring: a visit counted if a leak had started up to 21 days earlier, so almost any date was a hit. We had also left pumped water in the signal. We moved to a 7-day window, built a simpler jump rule and subtracted the pumped water.
 
-JavaScript, HTML canvas, Node's test runner, Python for data preparation.
+Subtracting the water did not fix the first version by itself (13 of 19 in 20 visits, random 14.4). It does make night flow track real leak flow better, with correlation rising from 0.86 to 0.95. With the pumped water left in, tuning the new rule on 2018 finds only 6 of 19 on 2019.
 
-## Credits and AI use
+A later skeptical review by an AI agent caught more overstatements: the "simple alarm" was really a timer, our top-10 comparison ranked the two methods differently, and we had called the published task harder without saying where it was easier. We fixed each one.
 
-Data and network model: BattLeDIM L-Town, Zenodo DOI 10.5281/zenodo.4017659,
-CC BY 4.0 (Vrachimis et al., 2020). AI assistants wrote code, tests, design and
-drafts under my direction: Muse for the first build, Anthropic's Claude for the
-rebuild (including finding the pump error) and this polish, and a GPT-generated
-image as early visual direction. The validate, rank, state-uncertainty pattern
-comes from my earlier projects TerraGauge and After Closure; the code here was
-written for this event.
+## What we learned
+
+- Always score random guessing at the same effort. It changed our whole project.
+- A generous scoring window can make anything look good.
+- A baseline has to be checked too. Ours was weaker than we thought.
+- Saying what a tool cannot do is part of the tool.
+
+## What's next
+
+None of this is built yet.
+
+- Test on a new year and a second network, with settings fixed in advance.
+- Compare against stronger flow-only methods, such as CUSUM detection (Eliades & Polycarpou, 2012).
+- Add the pressure sensors to narrow down where to look.
+- Meter the far side of the pump separately.
+- Try it beside real crew records before anyone relies on it.
+
+## Attribution
+
+Data and network model: BattLeDIM L-Town, Zenodo DOI 10.5281/zenodo.4017659, licensed CC BY 4.0.
+
+Watching night flow for leaks is established practice, and subtracting pumped water is ordinary water accounting. We claim neither. Our part is the random-date check, the crew-limited visit list and the app around them. The pattern of validating, ranking and stating uncertainty comes from our earlier projects TerraGauge and After Closure. The code here was written for this event.
+
+## AI tools
+
+AI assistants wrote code, tests, design and drafts under our direction: Muse for the first build, and Anthropic's Claude for the rebuild, the polish and the review, including finding the pump error. A GPT-generated image served as early visual direction.
 
 ## References
 
-- Eliades & Polycarpou (2012), doi:10.2166/hydro.2012.109
-- AL-Washali et al. (2019), doi:10.3390/w11010048
-- Vrachimis et al. (2022), Battle of the Leakage Detection and Isolation Methods, https://zenodo.org/records/6641304
-- Daniel et al. (2022), pressure-based leak identification on L-Town, doi:10.1061/(ASCE)WR.1943-5452.0001535
-- Liemberger & Wyatt (2019), doi:10.2166/ws.2018.129
+1. Vrachimis, S. G., et al. (2020). Dataset of BattLeDIM: Battle of the Leakage Detection and Isolation Methods. Zenodo. https://doi.org/10.5281/zenodo.4017659
+2. Vrachimis, S. G., et al. (2022). Battle of the Leakage Detection and Isolation Methods. *Journal of Water Resources Planning and Management*, 148(12), 04022068. https://doi.org/10.1061/(ASCE)WR.1943-5452.0001601 (open copy: https://zenodo.org/records/6641304)
+3. Daniel, I., et al. (2022). A sequential pressure-based algorithm for data-driven leakage identification and model-based localization in water distribution networks. *Journal of Water Resources Planning and Management*, 148(6), 04022025. https://doi.org/10.1061/(ASCE)WR.1943-5452.0001535
+4. Eliades, D. G., & Polycarpou, M. M. (2012). Leakage fault detection in district metered areas of water distribution systems. *Journal of Hydroinformatics*, 14(4), 992–1005. https://doi.org/10.2166/hydro.2012.109
+5. AL-Washali, T., et al. (2019). Modelling the leakage rate and reduction using minimum night flow analysis in an intermittent supply system. *Water*, 11(1), 48. https://doi.org/10.3390/w11010048
+6. Tricarico, C., et al. (2024). Minimum night flow estimation in district metered areas. *Water*, 16(24), 3642. https://doi.org/10.3390/w16243642
+7. Liemberger, R., & Wyatt, A. (2019). Quantifying the global non-revenue water problem. *Water Supply*, 19(3), 831–837. https://doi.org/10.2166/ws.2018.129
