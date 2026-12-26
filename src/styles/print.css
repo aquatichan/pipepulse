@@ -1,0 +1,9 @@
+/* Printing gives the crew sheet and nothing else, caveats included. */
+body, body[data-state="alarm"] { background: #fff; color: #000; padding: 0; transition: none; }
+.top, .tour, .skip, .screen > :not(.sheet), .screen:not(.export) { display: none !important; }
+main { max-width: none; padding: 0; }
+.screen { padding: 0; }
+.sheet { max-width: none; margin: 0; padding: 0; color: #000; --line: #999; }
+.sheet .scroll { overflow: visible; }
+tr, .sheet .caveats li { break-inside: avoid; }
+.export:not([hidden]) { display: block !important; }

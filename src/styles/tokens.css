@@ -1,0 +1,16 @@
+/* One palette. Blue is metered flow, orange is a visit or a leak, grey is not watched. */
+:root {
+  --bg: #0a1628;
+  --ink: #eef4fb;
+  --soft: #a9bbd3;
+  --line: #27405f;
+  --water: #3b8ff5;
+  --leak: #e8660f;
+  --quiet: #5d708c;
+  --display: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+/* The whole stage turns when the night in view is over the line. */
+body[data-state="alarm"] { --bg: #2a1208; --ink: #fff3ea; --soft: #dcb8a2; --line: #6a3920; }

@@ -1,92 +1,127 @@
 # PipePulse
 
-District night-flow anomaly detection that turns water-network flow sensors into a
-**crew dispatch queue ranked by expected water saved** — built for Smart
-Infrastructure (Global Innovation League), deadline Dec 26, 2026 2:00am CT.
+Tells a water crew **when to go looking for a leak**, from the night flow
+entering a water network.
 
-## Run it (no build step, no API keys, works offline)
+On 2019 of the BattLeDIM L-Town benchmark, with settings picked on 2018, **9 of
+12 crew visits came within a week of a new leak. Random visit dates average 5.**
+The network is simulated. It is not a live city feed.
 
-- Open `index.html` directly from disk (`file://`), or serve the folder:
-  `python3 -m http.server` then visit `http://localhost:8000`.
-- Tests: `node --test` (11 tests).
-- Recompute every headline metric: `node scripts/evaluate.js` → `data/metrics.json`.
-- Rebuild the derived dataset from source: `python3 scripts/build_data.py`
-  (downloads BattLeDIM flow files from Zenodo into `data/raw/`; raw files are not
-  redistributed here).
+![Overview page](docs/screenshots/1-mission.png)
 
-## What it does
+## Run it
 
-1. Per district inlet sensor, computes mean night flow 02:00–05:00 (the
-   minimum-night-flow window, when legitimate demand is lowest).
-2. Scores each night with a robust adaptive-baseline z: 3-night mean vs the median
-   of the trailing 28 nights (excluding the last 2), scaled by MAD with a floor.
-   The baseline adapts, so seasonal drift and slow background leakage do not trip
-   it the way they trip a fixed threshold.
-3. Alarms when the worst district's z ≥ 1.5, at most once per 10 nights
-   (a crew-capacity constraint, not just a statistic).
-4. Ranks alarms into a dispatch queue by expected water saved over a 14-day
-   horizon: excess flow × 24 h × 14 d × ranking weight `z/(z+1.5)`. The weight is
-   a ranking proxy, **not** a calibrated probability.
+No build step, no keys, works offline, opens from `file://`.
 
-## Measured results (real labeled benchmark, held out)
+```sh
+open index.html          # or: python3 -m http.server, then http://localhost:8000
+node --test              # 41 tests
+node scripts/evaluate.js # recompute every figure into data/metrics.json
+```
 
-Data: **BattLeDIM L-Town** (Zenodo DOI 10.5281/zenodo.4017659, CC BY 4.0) —
-a simulated water network (782 junctions, 33 pressure + 3 flow sensors, 5-min
-SCADA) with labeled leaks. It is a benchmark, **not** a live city feed; no live
-city data is used or claimed anywhere in this project.
+`python3 scripts/build_data.py` rebuilds `src/lib/data.js` from Zenodo (about
+25 MB downloaded into `data/raw/`, which is not committed).
 
-Protocol: detector configuration and the z ≥ 1.5 threshold were frozen on 2018
-(maximum event-F1) and applied unchanged to held-out 2019. An alarm counts as a
-detection if a labeled leak started 0–21 days before it (incipient leaks ramp
-over weeks); each leak is matched at most once. Ground-truth labels are used
-only by the evaluator, never by the detector.
+## Pages
 
-| Year | Alarms | Detected | Precision | Recall | Precision@10 | Median delay |
-|---|---:|---:|---:|---:|---:|---:|
-| 2018 (train, threshold frozen here) | 12 | 10/14 leaks | 0.83 | 0.71 | 8/10 | 5 d |
-| **2019 (held out)** | **16** | **12/19 leaks** | **0.75** | **0.63** | **9/10** | **4 d** |
-| 2019 naive fixed threshold (135 m³/h, tuned on 2018) | 28 | 18/19 | 0.64 | 0.95 | 4/10 | 6.5 d |
+| Route | Page | Does |
+|---|---|---|
+| `#/mission` | Overview | The claim, three night rivers, two comparisons |
+| `#/operate` | Night by night | Scrub nights, inspect the step, set crew capacity |
+| `#/naive` | Simple alarm | Flip to a fixed flow level: 12 visits become 33 |
+| `#/proof` | Test results | Hide and reveal the answers, scoreboard, random-date test |
+| `#/missed` | Misses | 10 misses and 3 wasted visits, each with its reason; the first version |
+| `#/method` | How it works | The rule, a step slider, data, limits, sources |
+| `#/export` | Crew sheet | Print, CSV, JSON or text, caveats included |
 
-The honest comparison is at fixed crew capacity: the top 10 of PipePulse's
-ranked queue (ranked retrospectively over the year, as any queue audit is)
-contains 9 real new leaks vs 4 for the naive threshold ranked by raw flow,
-and it asks a
-crew out 16 times a year instead of 28. The naive rule's higher recall is bought
-with nearly double the dispatches, most of them chasing a rising baseline.
+Keys: `1` to `7` change page. Arrows and space drive the page you are on.
+`#/operate?night=2019-01-28&cap=8` opens an exact state.
 
-## What it does NOT do (exact-state claims)
+## Architecture
 
-- **No pinpoint localization.** PipePulse says "this district, this week, this
-  much water" — not which pipe. Published BattLeDIM methods find roughly half
-  the leaks by economic score; claiming pipe-level localization from two inlet
-  flow sensors would be false, so we don't.
-- **No live deployment.** No Houston (or any city) telemetry is connected.
-  Houston figures in `writeup.md` are cited reported context, not measurements.
-  The "Synthetic district demo" tab is a seeded simulator with invented
-  districts and injected leaks, labeled as such; no claim rests on it.
-- **Pressure sensors unused in this floor build** (33 available in BattLeDIM) —
-  the main ceiling upgrade, along with per-district calibration.
-- Expected-saved numbers are a ranking model (excess × horizon × weight), not
-  measured savings; no leak was actually repaired by this software.
-- Small, slow incipient leaks below ~7 m³/h excess are mostly missed
-  (7 of 19 in 2019) — see `data/metrics.json` for the missed list.
+```
+src/lib/data.js      generated from Zenodo by scripts/build_data.py
+        |
+src/lib/pipepulse.js detector, baseline, scoring, chance tests (pure)
+        |                                  \
+src/model.js         queue, capacity,       scripts/evaluate.js -> data/metrics.json
+        |            miss reasons, sheet                          (test/ checks both)
+src/store.js         one shared state, saved in this browser
+        |
+src/main.js          hash router, keys, judge tour
+        |
+src/pages/*.js       one module per page
+src/components/*.js  rivers, timeline, charts, network drawing
+src/styles/*.css     tokens, layout, pages, print
+```
 
-## Files
+## Method
 
-- `index.html`, `styles.css`, `src/app.js` — static UI (queue, chart, metrics).
-- `src/pipepulse.js` — pure detector/queue/evaluator module (browser + Node).
-- `src/data.js` — derived nightly series + leak-start labels (generated).
-- `data/nightly.csv`, `data/metrics.json` — derived data and recomputed metrics.
-- `scripts/build_data.py`, `scripts/evaluate.js` — provenance + evaluation.
-- `test/pipepulse.test.js` — `node --test` suite (11 tests, incl. metric regressions).
-- `writeup.md` — Devpost draft mapped to the rubric.
+1. Night inflow = mean 02:00 to 05:00 of `p227 + p235 - PUMP_1`. The pump
+   carries water on to a separate zone, so it is removed.
+2. Step = mean of the last 3 nights minus the median of the 7 nights before.
+3. Step of 16 m³/h or more: send a crew, then none for 10 nights.
+4. Queue order = water at stake: step × 24 h × 14 days (an estimate).
 
-## AI-use disclosure
+The 3, 7 and 16 were chosen on 2018 by one rule in code (`selectStep`). The
+fixed-level baseline, 57 m³/h, is chosen the same way (`selectFixed`). Tests
+rerun both.
 
-Built with AI assistance (Muse, Anthropic) for code, evaluation harness, and
-drafting, under the entrant's direction; every quantitative claim was checked by
-running the included evaluation script and test suite against the downloaded
-BattLeDIM data. Method lineage: the validate-against-ground-truth →
-rank-under-capacity → brief-with-uncertainty pattern is shared with the entrant's
-prior civtech work (TerraGauge / After Closure); all PipePulse code and text here
-are a fresh in-window build.
+## Results, 2019
+
+A hit is a labeled leak that started 0 to 7 days before a visit. Each leak counts once.
+
+| Rule | Visits | Leaks reached (of 19) | Random dates, same count | Random calendars doing as well |
+|---|---:|---:|---:|---:|
+| PipePulse step-up | 12 | 9 | 5.0 | 131 of 10,000 |
+| Fixed level 57 m³/h | 33 | 15 | 14.7 | 5,811 of 10,000 |
+
+Precision 0.75, recall 0.47, median 2 days from leak start to visit. Sliding the
+12 real dates through every offset of the year does as well 14 times in 356.
+
+## Limits
+
+- **Modest evidence.** One year, one network, 12 visits.
+- **Fragile setting.** With 1 or 2 nights of smoothing it is no better than random dates.
+- **First week only.** At 14 or 21 day windows, random dates catch up.
+- **Low recall.** 10 of 19 leaks had no visit within a week.
+- **Ranking adds little.** 8 of the top 10 visits were real, against 9 of all 12.
+- **No localization.** Three meters give one number for the monitored zone.
+- **Blind zone.** Pipes past the pump are not watched; 2 of the 19 leaks are there.
+- **2019 is not pristine.** The first version had been scored on it before the pump fix and the 7-day window.
+- **Water at stake is not water saved.** Nothing was repaired.
+- **Not transferable as is.** The 16 m³/h line is fitted to this network.
+
+## What we got wrong first
+
+The first version reported 16 alarms and 12 of 19 leaks within 21 days. Random
+dates at the same count average 12.2. It never subtracted the pumped water, and
+a 21-day window covers most of the year. It is kept in `src/lib/pipepulse.js`
+(`scoreNights`) so anyone can reproduce the failure.
+
+## Sources
+
+Bibliographic records checked against Crossref and Zenodo on Dec 25, 2026. The
+How it works page says what each one supports.
+
+1. Vrachimis et al. (2020), BattLeDIM dataset. doi:10.5281/zenodo.4017659
+2. Vrachimis et al. (2022), Battle of the Leakage Detection and Isolation Methods. doi:10.1061/(ASCE)WR.1943-5452.0001601
+3. AL-Washali et al. (2019), minimum night flow analysis. doi:10.3390/w11010048
+4. Tricarico et al. (2024), minimum night flow estimation. doi:10.3390/w16243642
+5. Marzola, Alvisi & Franchini (2021), MNF and FAVAD. doi:10.3390/w13050643
+6. Eliades & Polycarpou (2012), leakage fault detection. doi:10.2166/hydro.2012.109
+7. Puust et al. (2010), leakage management review. doi:10.1080/15730621003610878
+8. Chan, Chin & Zhong (2018), leakage detection review. doi:10.1109/ACCESS.2018.2885444
+9. Liemberger & Wyatt (2019), non-revenue water. doi:10.2166/ws.2018.129
+10. Marzola et al. (2022), pressure-based detection and localization. doi:10.1061/(ASCE)WR.1943-5452.0001503
+
+## Data, credit and AI use
+
+Data and network model: BattLeDIM L-Town, Zenodo DOI 10.5281/zenodo.4017659, CC BY 4.0.
+
+AI assistants wrote code, tests, design and drafts under the entrant's direction:
+Muse (first build), Anthropic's Claude (the rebuild, including finding the pump
+error), and a GPT-generated image as early visual direction. Figures come from
+`scripts/evaluate.js` and the test suite. The validate, rank, state-uncertainty
+pattern is shared with the entrant's earlier projects TerraGauge and After
+Closure; the code here was written for this event.

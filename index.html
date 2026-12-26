@@ -1,49 +1,74 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PipePulse — night-flow leak dispatch queue</title>
-<link rel="stylesheet" href="styles.css"></head>
-<body>
-<header>
-  <h1>PipePulse</h1>
-  <p class="tag">District night-flow anomaly detection → crew dispatch queue ranked by expected water saved.</p>
-  <p class="badge real">Validated on real labeled benchmark data: BattLeDIM L-Town (Zenodo 10.5281/zenodo.4017659, CC BY 4.0).
-  L-Town is a simulated network with labeled leaks — not a live city feed. Houston figures in the writeup are cited context, not measurements.</p>
+<meta name="description" content="PipePulse tells a water crew when to go looking for a leak. Tested on the simulated BattLeDIM L-Town network.">
+<title>PipePulse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath stroke='%233b8ff5' d='M2 4C10 4 11 12 17 12M2 20c8 0 9-8 15-8'/%3E%3Ccircle stroke='%23e8660f' cx='23' cy='12' r='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/styles/tokens.css">
+<link rel="stylesheet" href="src/styles/layout.css">
+<link rel="stylesheet" href="src/styles/pages.css">
+<link rel="stylesheet" href="src/styles/print.css" media="print">
+</head>
+<body data-state="calm">
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/mission">
+    <!-- two inlet streams meeting in an alarm ring -->
+    <svg viewBox="0 0 32 24" width="30" height="22" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+      <path class="stream" d="M2 4C10 4 11 12 17 12M2 20c8 0 9-8 15-8"/><circle class="ring" cx="23" cy="12" r="6"/>
+    </svg>
+    PipePulse
+  </a>
+  <nav aria-label="Pages">
+    <a href="#/mission" data-page="mission">Overview</a>
+    <a href="#/operate" data-page="operate">Night by night</a>
+    <a href="#/naive" data-page="naive">Simple alarm</a>
+    <a href="#/proof" data-page="proof">Test results</a>
+    <a href="#/missed" data-page="missed">Misses</a>
+    <a href="#/method" data-page="method">How it works</a>
+    <a href="#/export" data-page="export">Crew sheet</a>
+  </nav>
+  <div class="tools">
+    <button type="button" data-tour>Guided tour</button>
+    <button type="button" data-reset>Reset</button>
+  </div>
+  <p class="sim">Simulated town (BattLeDIM L-Town test data). Not Houston or any live city.</p>
 </header>
-<nav>
-  <button data-view="2019" class="active">Held-out 2019 queue</button>
-  <button data-view="2018">2018 (threshold frozen here)</button>
-  <button data-view="sim">Synthetic district demo</button>
-  <label class="toggle"><input type="checkbox" id="showLabels" checked> show ground-truth leak starts (post-hoc, evaluation only)</label>
-</nav>
-<main>
-<section class="card" aria-labelledby="ledger-h"><h2 id="ledger-h">Honesty ledger — close the loop in 90 seconds</h2><table><caption>Claim, evidence, abstention, and falsifier — checkable on this page</caption><tbody><tr><th scope="row">Try this</th><td>Toggle ground-truth labels off, read the ranked 2019 queue, then toggle them back on. The queue was ranked without them.</td></tr><tr><th scope="row">Evidence</th><td>Held-out 2019: 16 alarms, 12/19 leaks, precision 0.75, precision@10 9/10 in the ranked queue (retrospective), median delay 4 d. Naive threshold: 28 alarms, 4/10.</td></tr><tr><th scope="row">We abstain when</th><td>Robust z &lt; 1.5 or the 10-night crew cooldown is active: no dispatch is recommended. District + week only — never a pinpoint pipe.</td></tr><tr><th scope="row">Falsifier</th><td>Run <code>node scripts/evaluate.js</code>. If queue precision@10 is not 9/10 vs the naive 4/10 at fixed crew capacity, the headline claim dies.</td></tr></tbody></table></section>
 
-  <section id="metrics" aria-label="Validation metrics"></section>
-  <section class="card"><h2 id="chartTitle">Night flow (02:00–05:00 mean, m³/h)</h2>
-    <canvas id="chart" width="1100" height="320"></canvas>
-    <p class="legend"><span class="sw line"></span> total night flow (p227+p235)
-      <span class="sw alarm"></span> dispatch alarm (z ≥ 1.5, 10-night cooldown)
-      <span class="sw leak"></span> labeled leak start</p></section>
-  <section class="card"><h2>Ranked dispatch queue</h2>
-    <p class="note">Expected saved = excess night flow × 24 h × 14-day horizon × ranking weight z/(z+1.5).
-    The weight is a ranking proxy, <b>not</b> a calibrated probability. Detection + ranking only — PipePulse does not pinpoint the leaking pipe.</p>
-    <div class="tablewrap"><table id="queue"><thead><tr>
-      <th>#</th><th>Date / night</th><th>District sensor</th><th>z</th><th>Excess m³/h</th>
-      <th>Expected saved (14 d)</th><th>Priority</th><th id="truthHead">Ground truth (post-hoc)</th>
-    </tr></thead><tbody></tbody></table></div></section>
-  <section class="card"><h2>How it works</h2>
-    <ol>
-      <li>Each night, take mean flow 02:00–05:00 per district inlet sensor (minimum-night-flow window, when legitimate demand is lowest).</li>
-      <li>Compare the 3-night mean against an adaptive baseline: median of the trailing 28 nights (excluding the last 2), scaled by MAD — so seasonal drift and slow background leakage don't trip a fixed threshold.</li>
-      <li>Alarm when the worst district's robust z ≥ 1.5, at most once per 10 nights (crew capacity). Threshold frozen on 2018, applied unchanged to 2019.</li>
-      <li>Rank alarms by expected water saved so a crew with k dispatches spends them where the water is.</li>
-    </ol>
-    <p class="note">Full protocol, baselines, and limits: <code>README.md</code> · metrics recomputed by <code>node scripts/evaluate.js</code> · tests: <code>node --test</code></p>
-  </section>
-</main>
-<footer>PipePulse · Smart Infrastructure (GIL) entry · AI-use disclosure in README/writeup · No live city data is used or claimed.</footer>
-<script src="src/data.js"></script>
-<script src="src/pipepulse.js"></script>
-<script src="src/app.js"></script>
-</body></html>
+<noscript><p class="fail">PipePulse needs JavaScript to run the detector and draw the results.</p></noscript>
+<p class="fail" id="fail" role="alert" hidden>The benchmark data did not load. Keep the <code>src</code> folder next to this page and reload.</p>
+
+<main id="page" tabindex="-1"></main>
+
+<div class="tour" role="region" aria-label="Guided tour" hidden>
+  <p data-caption aria-live="polite"></p>
+  <div class="actions">
+    <span data-step></span>
+    <button type="button" data-back>Back</button>
+    <button type="button" data-pause>Pause</button>
+    <button type="button" data-forward>Next</button>
+    <button type="button" data-end>End tour</button>
+  </div>
+</div>
+
+<script src="src/lib/data.js"></script>
+<script src="src/lib/pipepulse.js"></script>
+<script src="src/model.js"></script>
+<script src="src/store.js"></script>
+<script src="src/components/ui.js"></script>
+<script src="src/components/rivers.js"></script>
+<script src="src/components/timeline.js"></script>
+<script src="src/components/charts.js"></script>
+<script src="src/components/map.js"></script>
+<script src="src/pages/mission.js"></script>
+<script src="src/pages/operate.js"></script>
+<script src="src/pages/naive.js"></script>
+<script src="src/pages/proof.js"></script>
+<script src="src/pages/missed.js"></script>
+<script src="src/pages/method.js"></script>
+<script src="src/pages/export.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

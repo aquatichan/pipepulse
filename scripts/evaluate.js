@@ -1,32 +1,56 @@
-/* Recompute every headline metric from src/data.js using src/pipepulse.js.
-   Writes data/metrics.json. Threshold was frozen on 2018; 2019 is held out. */
+/* Recompute every number shown on the site from src/lib/data.js. Writes data/metrics.json. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-global.window = {}; require(path.join(ROOT, 'src/data.js'));
-const P = require(path.join(ROOT, 'src/pipepulse.js'));
+global.window = {}; require(path.join(ROOT, 'src/lib/data.js'));
+const P = require(path.join(ROOT, 'src/lib/pipepulse.js'));
 const D = global.window.PIPEPULSE_DATA;
-function run(year) {
-  const rows = D.years[year], scored = P.scoreNights(rows), alarms = P.extractAlarms(scored);
-  const ev = P.evaluateAlarms(alarms, D.events[year]);
-  // Naive baseline: fixed raw total-night-flow threshold 135 m3/h (best-F1 on 2018),
-  // same 10-night cooldown; precision@k ranks it by raw flow (rankQueue is
-  // monotone in raw flow here since z = excess = total flow).
-  const naiveScored = rows.map((r, i) => ({ date: r.date, index: i, warmup: false,
-    district: 'total', z: r.flows.p227 + r.flows.p235, excess: r.flows.p227 + r.flows.p235 }));
-  const naiveAlarms = P.extractAlarms(naiveScored, { ...P.CONFIG, alarmThresholdZ: 135 });
-  const naiveEv = P.evaluateAlarms(naiveAlarms, D.events[year]);
-  const slim = e => ({ alarms: e.alarms, events: e.events, tp: e.tp, fp: e.fp,
-    precision: +e.precision.toFixed(3), recall: +e.recall.toFixed(3), medianDelayDays: e.medianDelayDays });
-  return { pipepulse: { ...slim(ev), precisionAt10: P.precisionAtK(alarms, D.events[year], 10),
-                        queue: P.rankQueue(alarms).map(q => ({ rank: q.rank, date: q.date, district: q.district,
-                          z: +q.z.toFixed(2), excessM3h: +q.excessM3h.toFixed(1),
-                          expectedSavedM3: Math.round(q.expectedSavedM3), priority: q.priority })) },
-           naiveFixedThreshold: { ...slim(naiveEv), precisionAt10: P.precisionAtK(naiveAlarms, D.events[year], 10) },
-           missedEvents: ev.missed, falseAlarmDates: ev.falseAlarms.map(a => a.date) };
+
+function score(rows, events, alarms) {
+  const windows = {};
+  for (const w of [7, 14, 21]) {
+    const e = P.evaluateAlarms(alarms, events, { ...P.STEP, matchWindowDays: w });
+    const c = P.chanceTest(rows, events, alarms.length, e.tp, { window: w });
+    const s = P.shiftTest(rows, events, alarms, { window: w });
+    windows[w + 'd'] = { hits: e.tp, randomMean: +c.mean.toFixed(2), randomAsGood: c.atLeast + '/' + c.runs,
+                         slidAsGood: s.atLeast + '/' + s.runs, medianDelayDays: e.medianDelayDays };
+  }
+  const main = P.evaluateAlarms(alarms, events, P.STEP);
+  /* Top of queue: how many of the first k visits found a new leak (looking back over the year). */
+  const hit = new Set(main.matches.map(m => m.alarm.index));
+  const queue = alarms[0] && alarms[0].excessM3h !== undefined
+    ? P.rankByStake(alarms) : [...alarms].sort((a, b) => b.value - a.value);
+  const topK = {};
+  for (const k of [4, 8, 10, alarms.length]) if (k <= alarms.length) topK[k] = queue.slice(0, k).filter(a => hit.has(a.index)).length;
+  return { visits: alarms.length, leaks: events.length, hits: main.tp,
+           precision: +main.precision.toFixed(2), recall: +main.recall.toFixed(2), topK,
+           delaysDays: main.matches.map(m => m.delayDays), missed: main.missed.map(m => m.id), windows };
 }
-const out = { generatedFrom: 'src/data.js via scripts/evaluate.js', config: P.CONFIG,
-              protocol: 'Detector config + z>=1.5 frozen on 2018 (max event-F1); applied unchanged to held-out 2019. Alarm = detection if labeled leak started 0-21d earlier; each leak matched once; 10-night cooldown.',
-              '2018_train': run('2018'), '2019_heldout': run('2019') };
-fs.writeFileSync(path.join(ROOT, 'data/metrics.json'), JSON.stringify(out, null, 2));
-console.log(JSON.stringify({ '2018': out['2018_train'].pipepulse, '2019': out['2019_heldout'].pipepulse,
-  naive2019: out['2019_heldout'].naiveFixedThreshold }, null, 1));
+
+const out = {
+  generatedFrom: 'src/lib/data.js via scripts/evaluate.js',
+  feature: D.feature,
+  settings: P.STEP,
+  protocol: 'Settings are picked on 2018 by selectStep()/selectFixed(). A hit is a labeled leak that started 0-7 days before a visit, each leak once. 2019 had been scored by the first version before the pump correction, so it is not a pristine held-out year.',
+  smoothingSensitivity2019: [1, 2, 3].map(smoothNights => {
+    const al = P.detectSteps(D.years['2019'], { ...P.STEP, smoothNights });
+    const e = P.evaluateAlarms(al, D.events['2019'], P.STEP);
+    const c = P.chanceTest(D.years['2019'], D.events['2019'], al.length, e.tp);
+    return { smoothNights, visits: al.length, hits: e.tp, randomMean: +c.mean.toFixed(2), randomAsGood: c.atLeast + '/' + c.runs };
+  })
+};
+for (const y of ['2018', '2019']) {
+  const rows = D.years[y], events = D.events[y];
+  const alarms = P.detectSteps(rows);
+  out[y] = { stepUp: score(rows, events, alarms),
+             fixedLevel: score(rows, events, P.fixedThreshold(rows, P.STEP.fixedM3h)),
+             queue: P.rankByStake(alarms).map(a => ({ rank: a.rank, date: a.date,
+               stepM3h: +a.excessM3h.toFixed(1), stakeM3: Math.round(a.stakeM3) })) };
+}
+const old = P.extractAlarms(P.scoreNights(D.years['2019'].map(r => ({ date: r.date, flows: { p227: r.p227, p235: r.p235 } }))));
+const oldHits = P.evaluateAlarms(old, D.events['2019']).tp;
+const oldChance = P.chanceTest(D.years['2019'], D.events['2019'], old.length, oldHits, { window: 21 });
+out.firstVersion2019 = { note: 'pump not subtracted, 21-day window', visits: old.length, hits: oldHits,
+                         randomMean: +oldChance.mean.toFixed(2), randomAsGood: oldChance.atLeast + '/' + oldChance.runs };
+fs.writeFileSync(path.join(ROOT, 'data/metrics.json'), JSON.stringify(out, null, 2) + '\n');
+console.log(JSON.stringify({ stepUp2019: out['2019'].stepUp, fixed2019: out['2019'].fixedLevel,
+  smoothing: out.smoothingSensitivity2019, firstVersion2019: out.firstVersion2019 }));
