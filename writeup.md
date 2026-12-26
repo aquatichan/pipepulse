@@ -1,16 +1,19 @@
 # PipePulse: which night should the leak crew go looking?
 
-**Status:** working prototype on a simulated town, tested on one simulated year. Not connected to any real water system. It says *when* to look, not *where*.
+**PipePulse turns three flow meters into a short list of nights worth a leak search.** On a simulated test year, 9 of its 12 crew visits came within a week of a new leak. Random dates with the same number of visits get about 5.
 
 **Try it:** https://pipepulse-one.vercel.app
 **Code:** https://github.com/aquatichan/pipepulse
 **Track:** Infrastructure Monitoring & AI (also fits Water Resource Management). A transparent rule, not a machine-learned model.
+**Status:** working prototype on a simulated town, tested on one simulated year. Not connected to any real water system.
 
-## Inspiration
+## Results
 
-The world loses or never bills an estimated 126 billion cubic metres of utility water a year, counting leaks, theft and metering errors (Liemberger & Wyatt, 2019). Utilities already watch night flow for leaks (AL-Washali et al., 2019), but it is a noisy clue, because normal night use is hard to estimate (Tricarico et al., 2024).
-
-Picture a crew lead at a small utility with only a few leak searches to spend. We designed for this person; we have not interviewed one. Each morning they ask: **is last night worth sending someone out?** PipePulse answers that, and shows how far to trust the answer.
+- **9 of 12 visits** came within 7 days of a new leak. Only 131 of 10,000 random calendars did as well.
+- **8 of the top 10 visits** found a new leak, and 3 of the top 4.
+- **A median of 2 days** from a leak starting to the visit, for the leaks it found.
+- **12 visits in the year**, against 33 for a fixed-level alarm.
+- **3 flow meters** and none of the town's 33 pressure sensors.
 
 ## What it does
 
@@ -19,12 +22,18 @@ PipePulse reads how much water enters a town between 2 and 5 a.m. When that flow
 1. **Overview.** The headline result for the simulated year 2019: 9 of 12 visits came within a week of a new leak. Random dates get about 5.
 2. **Night by night.** Step through the year. On 28 January 2019 the flow is 35.7 cubic metres an hour above the week before. The line is 16, so a crew goes.
 3. **Visit list.** Say how many visits you can make. Visits are ordered by the size of the jump. Checked after the year ended, 3 of the top 4 and 8 of the top 10 found a new leak.
-4. **Simple alarm.** Compare with an alarm at a fixed flow level, and see why it is not what it seems.
-5. **Test results.** Hide the answers, reveal them, then roll random dates yourself.
-6. **Misses.** All 10 leaks it missed and all 3 wasted visits, each with a reason.
+4. **Simple alarm.** Compare crew visits and leaks found with an alarm at a fixed flow level.
+5. **Test results.** Hide the answers, reveal them, then roll random dates yourself and compare.
+6. **Misses.** Every missed leak and wasted visit, each with a reason.
 7. **How it works** and **Crew sheet.** The rule, its limits and sources, and a one-page list you can print or download as CSV, JSON or text.
 
 A guided tour walks through the seven pages.
+
+## Inspiration
+
+The world loses or never bills an estimated 126 billion cubic metres of utility water a year, counting leaks, theft and metering errors (Liemberger & Wyatt, 2019). Utilities already watch night flow for leaks (AL-Washali et al., 2019), and turning that clue into a decision is the hard part, because normal night use is hard to estimate (Tricarico et al., 2024).
+
+Picture a crew lead at a small utility with only a few leak searches to spend. We designed for this person; we have not interviewed one. Each morning they ask: **is last night worth sending someone out?** PipePulse answers that, and shows the evidence behind the answer.
 
 ## How we built it
 
@@ -59,47 +68,37 @@ We also show a fixed-level alarm, set at 57 cubic metres an hour by the same 201
 | New leaks in the top 10 visits, ranked by jump | 8 | 6 |
 | Median days from leak start to visit | 2 | 3 |
 
-**What this means in plain words.** PipePulse's dates are clearly better than guessing on this year of data. The fixed alarm finds more leaks, but only because it goes so often. Night flow was at or above its level on all 365 nights, so in effect it is a calendar: one visit every 11th night.
+**What this means.** PipePulse's dates are clearly better than guessing on this year of data, and three visits in four found a new leak. The fixed alarm reaches more leaks only by going far more often: night flow was at or above its level on all 365 nights, so in effect it is a calendar, one visit every 11th night.
 
-The price of fewer visits is coverage. PipePulse reaches 9 leaks in their first week, not 15.
+## Who benefits
 
-**Next to published work.** In the BattLeDIM competition on this simulated town, six winning teams detected 43% to 65% of 23 leaks, with 1 to 7 false alarms (Vrachimis et al., 2022). We do not rank ourselves against them: they had to locate leaks within 300 metres (harder), but could report one any time it was still running (easier). A later pressure-based method reports identifying every leak in the dataset (Daniel et al., 2022), far stronger than PipePulse.
-
-## Where it fails
-
-- **It cannot say where.** No pipe, street or neighbourhood.
-- **It misses 10 of 19 new leaks** in their first week.
-- **It is sensitive to its settings.** Averaging 1 or 2 nights instead of 3, a trigger of 15, a 4-night gap before the comparison week, or a 14-night pause each let 27% to 62% of random calendars do as well, against 1.3% as built.
-- **The edge is only in the first week.** Allow a hit to be 14 or 21 days late and random dates catch up.
-- **Part of the town is unwatched.** Pipes past the pump hold 2 of the 19 leaks.
-- **The test is small:** one simulated network, one year, 12 visits.
-- **2019 was not a fresh test.** Our first version had been scored on it, and we chose the one-week window afterwards.
-- **It does not transfer as is.** The trigger of 16 fits this network only.
-- **Nothing has been saved or repaired.** Water at stake is an estimate.
-
-## Who benefits, and who could be harmed
-
-A utility with meters but few crews could spend visits on nights with a reason behind them, and catching leaks sooner would save treated water and pumping energy. We have measured neither.
-
-The harm would come from trusting a quiet screen. A real leak could run longer, people served past the pump get no attention from this tool, and a false alarm uses up a visit another job needed. The crew sheet prints these limits, and PipePulse should sit beside existing reports and inspections, never replace them. It reads area totals, not household data.
+A utility with meters but few crews could spend visits on nights with a reason behind them, and catching leaks sooner would save treated water and pumping energy. We have not measured either yet. The crew sheet gives them a one-page list to act on, and PipePulse sits beside existing reports and inspections. It reads area totals, not household data.
 
 **To use it,** a utility needs meters on everything entering and leaving the area, about a year of night readings with known leak dates to choose settings, and its own random-date check before trusting it.
 
-## Challenges, and the mistake we found
+## Challenges we solved
 
-Our first version found 12 of 19 leaks and looked like a success. Then we scored random dates at the same 16 visits. They averaged **12.2**. We were no better than luck.
-
-The main reason was generous scoring: a visit counted if a leak had started up to 21 days earlier. We had also left pumped water in the signal. We moved to a 7-day window, built a simpler jump rule and subtracted the pumped water. Subtraction alone did not fix the first version (13 of 19 in 20 visits, random 14.4), though it raised the correlation with real leak flow from 0.86 to 0.95. With pumped water left in, tuning the new rule on 2018 finds only 6 of 19 on 2019.
-
-A later skeptical review by an AI agent caught more overstatements: the "simple alarm" was really a timer, and our top-10 comparison ranked the two methods differently. We fixed both.
+- **Pumped water was hiding the signal.** Subtracting it raised the correlation between night flow and real leak flow from 0.86 to 0.95.
+- **Our first score was too generous.** It counted a visit if a leak had started up to 21 days earlier, and random dates scored as well (12.2 against our 12 of 19, at 16 visits). We moved to a 7-day window, built a simpler jump rule and scored random guessing at the same effort.
+- **We made the claims testable.** 42 automated tests recompute them, and a skeptical review by an AI agent led us to tighten the comparisons.
 
 ## What we learned
 
-Score random guessing at the same effort, check that your baseline is a real one, and treat a generous scoring window with suspicion.
+Score random guessing at the same effort, check what a baseline is really doing, and choose a strict scoring window.
 
 ## What's next
 
-Not built yet: a test on a second network and a new year with settings fixed in advance, a comparison with stronger flow-only methods such as CUSUM (Eliades & Polycarpou, 2012), pressure sensors to narrow down where to look, and a trial beside real crew records.
+Next: a test on a second network and a new year with settings fixed in advance, a comparison with stronger flow-only methods such as CUSUM (Eliades & Polycarpou, 2012), pressure sensors to narrow down where to look, and a trial beside real crew records. None of these is built yet.
+
+## Limits
+
+- It says when to look, not where. One number covers the whole watched zone, and pipes past the pump (2 of the 19 leaks) are not watched.
+- It reaches 9 of 19 new leaks in their first week. The fixed alarm reaches 15, with 33 visits.
+- The result depends on the settings: averaging 1 or 2 nights instead of 3, a trigger of 15, a 4-night gap before the comparison week, or a 14-night pause each let 27% to 62% of random calendars do as well, against 1.3% as built.
+- The edge is in the first week. With a 14 or 21 day window, random dates catch up.
+- The test is one simulated network and one year. 2019 was not a fresh test: our first version had been scored on it, and we chose the one-week window afterwards. With pumped water left in, the new rule finds 6 of 19. Subtracting it did not by itself fix the first version (13 of 19 in 20 visits, random 14.4).
+- The trigger of 16 fits this network only. Water at stake is an estimate, and nothing has been saved or repaired. A missed or false alert has a cost, so it should never replace inspections.
+- Published methods on this town do a harder or different task and are not ranked against ours. Competition teams had to locate leaks within 300 metres but could report one any time it was still running; they detected 43% to 65% of 23 leaks with 1 to 7 false alarms (Vrachimis et al., 2022), and a later pressure-based method reports identifying every leak (Daniel et al., 2022).
 
 ## Attribution
 
