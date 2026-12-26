@@ -26,9 +26,9 @@ as a sheet with its limits on it.
 ## Innovation and creativity
 
 Watching night flow for leaks is established practice (Eliades & Polycarpou,
-2012; AL-Washali et al., 2019). We do not claim it. What we add:
+2012; AL-Washali et al., 2019), and subtracting pumped water is ordinary water
+accounting. We claim neither. What we add:
 
-- **Pumped water is removed** from the signal before looking for a jump.
 - **Every result is compared with random dates.** That test showed our first
   version was no better than luck.
 - **The output is a crew-limited visit list**, not an alarm feed.
@@ -39,7 +39,7 @@ Night flow is two supply meters minus the pump meter. A crew is sent when the
 average of the last 3 nights is at least 16 m³/h above the median of the 7
 nights before, then not again for 10 nights. One written rule chose 3, 7 and 16
 on 2018; the same settings then ran on 2019. The detector never reads the leak
-labels. 41 automated tests recompute the claims.
+labels. 42 automated tests recompute the claims.
 
 | 2019, 19 new leaks | PipePulse | Fixed-level alarm |
 |---|---:|---:|
@@ -47,17 +47,24 @@ labels. 41 automated tests recompute the claims.
 | Visits within a week of a new leak | 75% | 45% |
 | Leaks found | 9 | 15 |
 | Leaks random dates find, same visit count | 5.0 | 14.7 |
-| New leaks in the top 10, ranked after the year | 8 | 3 |
+| New leaks in the top 10, both ranked by jump after the year | 8 | 6 |
 | Median days from leak start to visit | 2 | 3 |
 
 131 of 10,000 random calendars did as well as PipePulse.
 
+The fixed level is 57 m³/h, and night flow was at or above it on all 365 nights
+of 2019. That alarm is in effect a calendar, one visit every 11th night.
+
 **Next to published work.** In the 2020 BattLeDIM competition on the same
 simulated town, the six winning teams detected 43% to 65% of 23 leaks (19 new in
 2019 and 4 carried over), with 1 to 7 false alarms (Vrachimis et al., 2022).
-Their task was harder: they had to point within 300 m of each leak, and were
-given pressure sensors as well as flow meters. PipePulse uses three flow meters
-and only says when. The scoring rules differ, so we do not rank against them.
+Their task was harder on location: they had to point within 300 m of each leak,
+and were given pressure sensors as well as flow meters. It was looser on timing:
+a detection counted any time while the leak was still running. Scored that loose
+way on the 19 new leaks, our 12 visits reach 12 and random dates average 11.6,
+so the timing rules are not comparable and we do not rank against them. A later
+pressure-based method reports identifying every leak in this benchmark (Daniel
+et al., 2022).
 
 ## Engineering feasibility
 
@@ -70,8 +77,9 @@ A utility would need:
 - a random-date comparison on its own records before trusting it.
 
 It is plain JavaScript that runs offline in a browser, with no server or keys.
-**The main risk:** with 1 or 2 nights of smoothing instead of 3, it does no
-better than random dates.
+**The main risk:** the result depends on its settings. Changing one of them
+(1 or 2 nights of smoothing, a trigger of 15, a 4-night gap, or a 14-night pause)
+lets 27% to 62% of random calendars do as well, against 1.3% as built.
 
 ## Sustainability and societal impact
 
@@ -83,7 +91,9 @@ first week against 15. No water has been saved and nothing was repaired.
 
 - One simulated network and one scored year. The evidence is modest.
 - It misses 10 of 19 new leaks in their first week.
-- At 14 or 21 days, random dates catch up.
+- At 14 or 21 days, random dates catch up. The 7-day window was chosen after the
+  first version had been scored on 2019, and a 14-day window would have made the
+  2018 rule pick different settings.
 - It does not say which pipe, and does not watch the area past the pump.
 - 2019 had been scored by the first version, so it is not a fresh test year.
 - Water at stake is an estimate (jump × 24 h × 14 days), not water saved.
@@ -91,9 +101,12 @@ first week against 15. No water has been saved and nothing was repaired.
 ## The mistake we found and fixed
 
 Our first version found 12 of 19 leaks. Random dates at the same count averaged
-12.2. We had not subtracted the pumped water, and a 21-day window made almost any
-date a hit. After the fix, night flow tracks real leak flow more closely
-(correlation 0.95, up from 0.86).
+12.2: a 21-day window made almost any date a hit. We switched to a 7-day window
+and a simpler jump rule, and subtracted the pumped water we had left in. The
+subtraction alone does not fix the first version (13 of 19, random 14.4). It does
+make night flow track real leak flow more closely (correlation 0.95, up from
+0.86), and with the pumped water left in, tuning the new rule on 2018 finds only
+6 of 19 on 2019.
 
 ## Built with
 
@@ -114,4 +127,5 @@ written for this event.
 - Eliades & Polycarpou (2012), doi:10.2166/hydro.2012.109
 - AL-Washali et al. (2019), doi:10.3390/w11010048
 - Vrachimis et al. (2022), Battle of the Leakage Detection and Isolation Methods, https://zenodo.org/records/6641304
+- Daniel et al. (2022), pressure-based leak identification on L-Town, doi:10.1061/(ASCE)WR.1943-5452.0001535
 - Liemberger & Wyatt (2019), doi:10.2166/ws.2018.129

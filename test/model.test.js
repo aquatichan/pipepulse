@@ -21,11 +21,11 @@ test('queue: ranked by water at stake, with a stated tier', () => {
   q.forEach((v, i) => assert.strictEqual(v.rank, i + 1));
 });
 
-test('queue: a fixed level is ranked by flow and has no water at stake', () => {
+test('queue: a fixed level is ranked by jump, like ours, with no water at stake', () => {
   const q = M.queue(fixed());
   assert.strictEqual(q.length, 33);
   assert.strictEqual(q[0].stakeM3, null);
-  for (let i = 1; i < q.length; i++) assert.ok(q[i - 1].flowM3h >= q[i].flowM3h);
+  for (let i = 1; i < q.length; i++) assert.ok(q[i - 1].stepM3h >= q[i].stepM3h);
 });
 
 test('capacity: truncates the real queue, never offers more than exists', () => {
@@ -38,8 +38,19 @@ test('capacity: truncates the real queue, never offers more than exists', () => 
 test('top of queue: hits come from evaluator matches', () => {
   assert.deepStrictEqual(M.topHits(step(), 4), { k: 4, hits: 3 });
   assert.deepStrictEqual(M.topHits(step(), 10), { k: 10, hits: 8 });
-  assert.deepStrictEqual(M.topHits(fixed(), 10), { k: 10, hits: 3 });
+  assert.deepStrictEqual(M.topHits(fixed(), 10), { k: 10, hits: 6 });
   assert.deepStrictEqual(M.topHits(step(), 'all'), { k: 12, hits: 9 });
+});
+
+test('limits: the figures quoted about settings, pump and simple alarm', () => {
+  assert.strictEqual(metrics.fixedLevelNightsOver2019, 365);
+  assert.deepStrictEqual(metrics.pumpCheck2019.newRulePumpLeftIn, { visits: 13, hits: 9 });
+  assert.deepStrictEqual(metrics.pumpCheck2019.newRuleRetunedPumpLeftIn, { visits: 19, hits: 6 });
+  assert.deepStrictEqual(metrics.pumpCheck2019.firstVersionPumpSubtracted, { visits: 20, hits: 13, randomMean: 14.39 });
+  const bad = metrics.sensitivity2019.filter(s => ['{"smoothNights":1}', '{"tauM3h":15}', '{"gapNights":4}', '{"cooldownNights":14}']
+    .includes(JSON.stringify(s.change))).map(s => parseInt(s.randomAsGood, 10) / 100);
+  assert.strictEqual(bad.length, 4);
+  assert.ok(Math.min(...bad) > 26 && Math.max(...bad) < 62);
 });
 
 test('misses: every one has a reason computed from the data', () => {

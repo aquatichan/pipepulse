@@ -27,6 +27,10 @@ window.PipePages.missed = function (ctx) {
   const oldHits = P.evaluateAlarms(old, r.events).tp;
   const oldChance = P.chanceTest(rows, r.events, old.length, oldHits, { window: 21 });
 
+  const oldNet = P.extractAlarms(P.scoreNights(rows.map(x => ({ date: x.date, flows: { n: x.net } }))));
+  const oldNetHits = P.evaluateAlarms(oldNet, r.events).tp;
+  const oldNetChance = P.chanceTest(rows, r.events, oldNet.length, oldNetHits, { window: 21 });
+
   /* Open on the usual way to miss: a step that stayed under the line. */
   let root, pick = entries.findIndex(e => e.code === 'under'), pumped = false, t = 0;
   const el = s => U.$(root, s);
@@ -81,7 +85,7 @@ window.PipePages.missed = function (ctx) {
       </div>
 
       <details><summary>Our first version was no better than random</summary>
-      <p>It made ${old.length} visits and reached ${oldHits} of ${r.events.length} leaks within 21 days. Random dates at the same count averaged ${oldChance.mean.toFixed(1)}. It added the two supply meters but never subtracted the water pumped on to another area, so tank filling hid the leaks.</p>
+      <p>It made ${old.length} visits and reached ${oldHits} of ${r.events.length} leaks within 21 days. Random dates at the same count averaged ${oldChance.mean.toFixed(1)}. It added the two supply meters but never subtracted the water pumped on to another area. Subtracting it is not enough by itself: the first version then made ${oldNet.length} visits and reached ${oldNetHits}, still no better than random (${oldNetChance.mean.toFixed(1)}). The result changed with a new jump rule and a 7-day window as well.</p>
       <button type="button" data-pump aria-pressed="false">Subtract the pumped water</button>
       <figure><h2>Removing pumped water brings night flow closer to leak flow</h2><canvas class="fix" aria-hidden="true"></canvas><figcaption data-fixcap aria-live="polite"></figcaption></figure>
 

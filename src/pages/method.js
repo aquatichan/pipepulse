@@ -13,6 +13,7 @@ window.PipePages.method = function (ctx) {
     ['Eliades, D. G., & Polycarpou, M. M. (2012). Leakage fault detection in district metered areas of water distribution systems. J. Hydroinformatics 14(4), 992–1005.', '10.2166/hydro.2012.109', 'Detecting leaks from the inflow signal is established. This is a simpler rule, not a new idea about watching inflow.'],
     ['Puust, R., et al. (2010). A review of methods for leakage management in pipe networks. Urban Water Journal 7(1), 25–45.', '10.1080/15730621003610878', 'Where this sits: detection and prioritization, not assessment or control.'],
     ['Chan, T. K., Chin, C. S., & Zhong, X. (2018). Review of current technologies and proposed intelligent methodologies for water distributed network leakage detection. IEEE Access 6, 78846–78867.', '10.1109/ACCESS.2018.2885444', 'Software on permanent meters is one approach, acoustic pinpointing another. A visit is where pinpointing would start.'],
+    ['Daniel, I., et al. (2022). A sequential pressure-based algorithm for data-driven leakage identification and model-based localization in water distribution networks. J. Water Resour. Plan. Manage. 148(6), 04022025.', '10.1061/(ASCE)WR.1943-5452.0001535', 'Stronger published result on this same benchmark: using pressure sensors and a hydraulic model, its authors report identifying all leaks and locating them within 374 m.'],
     ['Liemberger, R., & Wyatt, A. (2019). Quantifying the global non-revenue water problem. Water Supply 19(3), 831–837.', '10.2166/ws.2018.129', 'Why it matters: about 126 billion m³ a year of non-revenue water worldwide (roughly 50 million Olympic pools, our conversion), which includes leaks, apparent losses and unbilled use. Not a PipePulse saving.'],
     ['Marzola, I., et al. (2022). Leakage detection and localization in a water distribution network through comparison of observed and simulated pressure data. J. Water Resour. Plan. Manage. 148(1), 04021096.', '10.1061/(ASCE)WR.1943-5452.0001503', 'Published BattLeDIM work locates leaks with pressure and a hydraulic model. PipePulse gives up location to work from flow meters only: a different job, not a better score.']
   ];
@@ -21,6 +22,7 @@ window.PipePages.method = function (ctx) {
     'Pipes past the pump are not watched. 2 of the 19 leaks in 2019 are there.',
     'It reached 9 of 19 leaks within a week.',
     'With 1 or 2 nights of smoothing instead of 3, it is no better than random dates.',
+    'A trigger of 15, a 4-night gap or a 14-night pause also lose most of the edge over random dates.',
     'At 14 or 21 days, random dates catch up. The edge is in the first week.',
     'One simulated network and one scored year. The evidence is modest.',
     '2019 had been scored by the first version, so it is not pristine.',
@@ -80,7 +82,7 @@ window.PipePages.method = function (ctx) {
       <p>One written rule chose the 3, the 7 and the 16 on 2018: the best balance of leaks reached and visits wasted, ties to the higher line. The fixed level of ${P.STEP.fixedM3h} m³/h was picked the same way. The tests rerun both searches.</p>
 
       <h2>What is established, and what is ours</h2>
-      <p>Watching night inflow for leaks is established practice (<a href="https://doi.org/10.2166/hydro.2012.109" target="_blank" rel="noopener">Eliades &amp; Polycarpou, 2012</a>; <a href="https://doi.org/10.3390/w11010048" target="_blank" rel="noopener">AL-Washali et al., 2019</a>). What this project adds: removing pumped water from the signal, checking every result against random dates, and a visit list cut to what a crew can do.</p>
+      <p>Watching night inflow for leaks is established practice (<a href="https://doi.org/10.2166/hydro.2012.109" target="_blank" rel="noopener">Eliades &amp; Polycarpou, 2012</a>; <a href="https://doi.org/10.3390/w11010048" target="_blank" rel="noopener">AL-Washali et al., 2019</a>). Subtracting pumped water is ordinary water accounting. What this project adds is checking every result against random dates and cutting the visit list to what a crew can do.</p>
 
       <h2>What a water utility would need</h2>
       <ul class="limits">

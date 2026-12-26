@@ -15,7 +15,7 @@ No build step, no keys, works offline, opens from `file://`.
 
 ```sh
 open index.html          # or: python3 -m http.server, then http://localhost:8000
-node --test              # 41 tests
+node --test              # 42 tests
 node scripts/evaluate.js # recompute every figure into data/metrics.json
 ```
 
@@ -76,14 +76,23 @@ A hit is a labeled leak that started 0 to 7 days before a visit. Each leak count
 | PipePulse step-up | 12 | 9 | 5.0 | 131 of 10,000 |
 | Fixed level 57 m³/h | 33 | 15 | 14.7 | 5,811 of 10,000 |
 
+Night flow was at or above 57 m³/h on all 365 nights of 2019, so the fixed level
+is in effect a calendar: one visit every 11th night. Ranked the same way as
+PipePulse (by size of jump), 6 of its top 10 visits found a new leak, against 8.
+
 Precision 0.75, recall 0.47, median 2 days from leak start to visit. Sliding the
 12 real dates through every offset of the year does as well 14 times in 356.
 
 ## Limits
 
 - **Modest evidence.** One year, one network, 12 visits.
-- **Fragile setting.** With 1 or 2 nights of smoothing it is no better than random dates.
-- **First week only.** At 14 or 21 day windows, random dates catch up.
+- **Fragile settings.** Changing one of them (1 or 2 nights of smoothing, a
+  trigger of 15, a 4-night gap, or a 14-night pause) lets 27% to 62% of random
+  calendars do as well, against 1.3% as built (`sensitivity2019` in
+  `data/metrics.json`).
+- **First week only.** At 14 or 21 day windows, random dates catch up. The 7-day
+  window was chosen after the first version had been scored on 2019, and with a
+  10 or 14 day window the 2018 rule picks different settings.
 - **Low recall.** 10 of 19 leaks had no visit within a week.
 - **Ranking adds little.** 8 of the top 10 visits were real, against 9 of all 12.
 - **No localization.** Three meters give one number for the monitored zone.
@@ -95,9 +104,12 @@ Precision 0.75, recall 0.47, median 2 days from leak start to visit. Sliding the
 ## What we got wrong first
 
 The first version reported 16 alarms and 12 of 19 leaks within 21 days. Random
-dates at the same count average 12.2. It never subtracted the pumped water, and
-a 21-day window covers most of the year. It is kept in `src/lib/pipepulse.js`
-(`scoreNights`) so anyone can reproduce the failure.
+dates at the same count average 12.2, and a 21-day window covers most of the
+year. It had also left the pumped water in the signal. Subtracting it alone does
+not fix that version (13 of 19 in 20 visits, random 14.4): the change came with a
+simpler jump rule and a 7-day window too. With the pumped water left in, tuning
+the new rule on 2018 finds 6 of 19 on 2019 in 19 visits. The first version is kept
+in `src/lib/pipepulse.js` (`scoreNights`) so anyone can reproduce the failure.
 
 ## Sources
 
@@ -114,6 +126,7 @@ How it works page says what each one supports.
 8. Chan, Chin & Zhong (2018), leakage detection review. doi:10.1109/ACCESS.2018.2885444
 9. Liemberger & Wyatt (2019), non-revenue water. doi:10.2166/ws.2018.129
 10. Marzola et al. (2022), pressure-based detection and localization. doi:10.1061/(ASCE)WR.1943-5452.0001503
+11. Daniel et al. (2022), pressure-based identification and localization on L-Town. doi:10.1061/(ASCE)WR.1943-5452.0001535
 
 ## Data, credit and AI use
 

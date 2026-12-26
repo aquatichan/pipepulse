@@ -17,8 +17,8 @@ function score(rows, events, alarms) {
   const main = P.evaluateAlarms(alarms, events, P.STEP);
   /* Top of queue: how many of the first k visits found a new leak (looking back over the year). */
   const hit = new Set(main.matches.map(m => m.alarm.index));
-  const queue = alarms[0] && alarms[0].excessM3h !== undefined
-    ? P.rankByStake(alarms) : [...alarms].sort((a, b) => b.value - a.value);
+  /* Both rules are ranked by the jump, so their top-k lists compare fairly. */
+  const queue = [...alarms].sort((a, b) => b.excessM3h - a.excessM3h);
   const topK = {};
   for (const k of [4, 8, 10, alarms.length]) if (k <= alarms.length) topK[k] = queue.slice(0, k).filter(a => hit.has(a.index)).length;
   return { visits: alarms.length, leaks: events.length, hits: main.tp,
@@ -38,6 +38,29 @@ const out = {
     return { smoothNights, visits: al.length, hits: e.tp, randomMean: +c.mean.toFixed(2), randomAsGood: c.atLeast + '/' + c.runs };
   })
 };
+/* One setting changed at a time: how often do random dates do as well? */
+const rows19 = D.years['2019'], events19 = D.events['2019'];
+out.sensitivity2019 = [{}, { smoothNights: 1 }, { smoothNights: 2 }, { tauM3h: 15 }, { tauM3h: 17 }, { gapNights: 4 },
+  { cooldownNights: 14 }, { refNights: 14 }, { refNights: 28 }].map(change => {
+  const cfg = { ...P.STEP, ...change }, al = P.detectSteps(rows19, cfg), hits = P.evaluateAlarms(al, events19, cfg).tp;
+  const random = P.rng(1); let asGood = 0;
+  for (let k = 0; k < 10000; k++) if (P.evaluateAlarms(P.randomDispatch(rows19, al.length, random, cfg), events19, cfg).tp >= hits) asGood++;
+  return { change, visits: al.length, hits, randomAsGood: asGood + '/10000' };
+});
+/* What subtracting the pumped water does and does not do. */
+const unpumped = y => D.years[y].map(r => ({ date: r.date, net: +(r.p227 + r.p235).toFixed(2) }));
+const scoreWith = (cfg, rows) => { const al = P.detectSteps(rows, cfg); return { visits: al.length, hits: P.evaluateAlarms(al, events19, cfg).tp }; };
+const retuned = { ...P.STEP, ...P.selectStep(unpumped('2018'), D.events['2018']) };
+const oldNet = P.extractAlarms(P.scoreNights(rows19.map(r => ({ date: r.date, flows: { n: r.net } }))));
+const oldNetHits = P.evaluateAlarms(oldNet, events19).tp;
+out.pumpCheck2019 = {
+  newRulePumpLeftIn: scoreWith(P.STEP, unpumped('2019')),
+  newRuleRetunedPumpLeftIn: scoreWith(retuned, unpumped('2019')),
+  firstVersionPumpSubtracted: { visits: oldNet.length, hits: oldNetHits,
+    randomMean: +P.chanceTest(rows19, events19, oldNet.length, oldNetHits, { window: 21 }).mean.toFixed(2) }
+};
+/* The simple alarm: how many nights are over its level. */
+out.fixedLevelNightsOver2019 = rows19.filter(r => r.net >= P.STEP.fixedM3h).length;
 for (const y of ['2018', '2019']) {
   const rows = D.years[y], events = D.events[y];
   const alarms = P.detectSteps(rows);

@@ -49,8 +49,9 @@
     if (r.rule === 'step') return P.rankByStake(r.alarms).map(a => ({
       rank: a.rank, date: a.date, index: a.index, stepM3h: a.excessM3h, flowM3h: a.value,
       stakeM3: a.stakeM3, tier: tier(a.excessM3h) }));
-    return [...r.alarms].sort((a, b) => b.value - a.value).map((a, i) => ({
-      rank: i + 1, date: a.date, index: a.index, stepM3h: null, flowM3h: a.value, stakeM3: null, tier: null }));
+    /* Ranked by the jump, like PipePulse, so the two top-10 lists compare fairly. */
+    return [...r.alarms].sort((a, b) => b.excessM3h - a.excessM3h).map((a, i) => ({
+      rank: i + 1, date: a.date, index: a.index, stepM3h: a.excessM3h, flowM3h: a.value, stakeM3: null, tier: null }));
   }
   const capacities = n => CAPACITIES.filter(k => k === 'all' || k < n);
   const dispatch = (r, capacity) => queue(r).slice(0, capacity === 'all' ? undefined : capacity);

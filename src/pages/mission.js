@@ -22,10 +22,10 @@ window.PipePages.mission = function (ctx) {
         <figcaption>A thicker band means more water between 2 and 5 a.m., in cubic metres per hour (m³/h). The bottom band is what PipePulse watches: both supply meters minus the water pumped on to another area.</figcaption>
       </figure>
       <div class="contrast">
-        <div><p class="vs"><b>${n}</b><span>visits, not ${fixed.alarms.length}</span></p><p>${Math.round(100 * r.result.precision)}% of PipePulse visits came within a week of a new leak, against ${Math.round(100 * fixed.result.precision)}% for a simple alarm that goes off whenever night flow passes ${P.STEP.fixedM3h} m³/h. The trade: PipePulse finds fewer leaks, ${r.result.tp} of ${r.events.length} against ${fixed.result.tp}.</p></div>
-        <div><p class="vs"><b>${top.hits}</b><span>of the top ${top.k} visits found a new leak</span></p><p>The simple alarm's top ${topFixed.k} found ${topFixed.hits}. Both lists were ranked after the year ended.</p></div>
+        <div><p class="vs"><b>${n}</b><span>visits, not ${fixed.alarms.length}</span></p><p>${Math.round(100 * r.result.precision)}% of PipePulse visits came within a week of a new leak, against ${Math.round(100 * fixed.result.precision)}% for a simple alarm set at ${P.STEP.fixedM3h} m³/h. Night flow never fell below that in 2019, so it goes off every 11th night. The trade: PipePulse finds fewer leaks, ${r.result.tp} of ${r.events.length} against ${fixed.result.tp}.</p></div>
+        <div><p class="vs"><b>${top.hits}</b><span>of the top ${top.k} visits found a new leak</span></p><p>The simple alarm's top ${topFixed.k} found ${topFixed.hits}. Both lists were ranked the same way, by size of jump, after the year ended.</p></div>
       </div>
-      <p class="hint">The evidence is modest: one simulated year. With 1 or 2 nights of smoothing instead of 3, it does no better than random dates.</p>`,
+      <p class="hint">The evidence is modest: one simulated year. With 1 or 2 nights of smoothing instead of 3, it does no better than random dates. Some other small setting changes do the same.</p>`,
     init(el) {
       root = el; canvas = U.$(root, 'canvas');
       U.$(root, '[data-tour]').addEventListener('click', () => ctx.tour.start());

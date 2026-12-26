@@ -100,7 +100,7 @@
         () => { store.set({ year: '2019', night: first - 10, meter: 'net', capacity: 'all' }); pages.operate.play(350); }],
       ['operate', 'A crew can only do so much. Keep 10 visits, ordered by water at stake: an estimate, not water saved.',
         () => store.set({ night: first, capacity: 10 })],
-      ['naive', `A simple fixed-level alarm finds more leaks, ${f.result.tp}, but only by visiting ${f.alarms.length} times. Random dates do about as well.`,
+      ['naive', `A simple fixed-level alarm finds more leaks, ${f.result.tp}, but only by visiting ${f.alarms.length} times, every 11th night. Random dates do about as well.`,
         () => later(() => pages.naive.set('fixed'), 1500)],
       ['proof', `Answers hidden, then shown: ${top.hits} of the top ${top.k} were real. Settings were picked on 2018.`,
         () => { store.set({ capacity: 10, revealed: false }); later(() => store.set({ revealed: true }), 2500); }],

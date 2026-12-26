@@ -77,10 +77,10 @@ window.PipePages.proof = function (ctx) {
         <tbody>${score.map(([k, a, b]) => `<tr><th scope="row">${k}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
       <p class="hint">Caveat: 2019 is not a fresh test year, because our first version had already been scored on it.</p>
 
-      <p class="warn">Sensitive setting: PipePulse averages the last 3 nights. With 1 or 2 nights instead, it does no better than random dates.</p>
+      <p class="warn">Sensitive settings. Change one and the edge can vanish: averaging 1 or 2 nights instead of 3, a trigger of 15 instead of 16, a 4-night gap, or a 14-night pause between visits each let 27% to 62% of random calendars do as well.</p>
 
       <h2>Next to published work</h2>
-      <p class="prose">In the 2020 BattLeDIM competition on this same simulated town, the six winning teams detected 43% to 65% of 23 leaks in 2019, with 1 to 7 false alarms (<a href="https://zenodo.org/records/6641304" target="_blank" rel="noopener">Vrachimis et al., 2022</a>). Their task was harder: they had to point within 300 m of each leak, and were given pressure sensors as well as flow meters. PipePulse uses three flow meters and only says when to look. The scoring rules differ, so these numbers should not be ranked against ours.</p>
+      <p class="prose">In the 2020 BattLeDIM competition on this same simulated town, the six winning teams detected 43% to 65% of 23 leaks in 2019, with 1 to 7 false alarms (<a href="https://zenodo.org/records/6641304" target="_blank" rel="noopener">Vrachimis et al., 2022</a>). Their task was harder on location: they had to point within 300 m of each leak, and were given pressure sensors as well as flow meters. It was looser on timing: a detection counted any time while the leak was still running, not only in its first week. PipePulse uses three flow meters and only says when to look. The scoring rules differ, so these numbers should not be ranked against ours.</p>
 
       <h2>${perDay[2]} of the ${delays.length} leaks found were visited 2 days after they started</h2>
       <p class="hint">Bar height: number of leaks. Below each bar: days from leak start to crew visit.</p>

@@ -30,7 +30,7 @@ window.PipePages.naive = function (ctx) {
       .map((a, i) => `<i class="${r.match.has(a.index) ? 'hit' : ''}" style="--i:${Math.max(0, i - had)}"></i>`).join('');
     squares.setAttribute('aria-label', `${r.alarms.length} visits, ${r.result.tp} of them filled because they found a new leak`);
     el('[data-queue]').innerHTML = M.queue(r).slice(0, 5).map(q => `<li><span>${q.rank}</span><span>${M.nice(q.date)}</span><span>${
-      rule === 'step' ? `jump +${q.stepM3h.toFixed(1)} m³/h` : `${q.flowM3h.toFixed(0)} m³/h flow`}</span><span>${
+      `jump ${q.stepM3h >= 0 ? '+' : ''}${q.stepM3h.toFixed(1)} m³/h`}</span><span>${
       r.match.has(q.index) ? 'new leak' : 'no new leak'}</span></li>`).join('');
     el('table').dataset.active = rule;
     draw();
@@ -55,12 +55,12 @@ window.PipePages.naive = function (ctx) {
       <div class="squares" data-squares role="img"></div>
       <figure><h2>Night flow climbs as real leak flow climbs</h2><canvas class="year" aria-hidden="true"></canvas>
         <figcaption>2019, with the simulation's answers shown. Blue: night flow. Orange line: real leak flow. Orange ticks: leak starts. Triangles: crew visits, filled if they found a new leak.</figcaption></figure>
-      <p class="trade">The simple alarm finds more leaks, ${runs.fixed.result.tp} against ${runs.step.result.tp}, by going ${runs.fixed.alarms.length} times. Random dates reach ${rand.fixed.mean.toFixed(1)} in ${runs.fixed.alarms.length} visits, so the extra finds come from going often, not from knowing when.</p>
+      <p class="trade">Night flow was at or above ${P.STEP.fixedM3h} m³/h on ${runs.fixed.rows.filter(x => x.net >= P.STEP.fixedM3h).length} of ${runs.fixed.rows.length} nights, so this alarm is really a calendar: one visit every 11th night. It finds more leaks, ${runs.fixed.result.tp} against ${runs.step.result.tp}, by going ${runs.fixed.alarms.length} times. Random dates reach ${rand.fixed.mean.toFixed(1)} in ${runs.fixed.alarms.length} visits, so the extra finds come from going often, not from knowing when.</p>
       <div class="scroll"><table data-active="step">
         <thead><tr><th scope="col">2019</th><th scope="col" data-col="step">PipePulse</th><th scope="col" data-col="fixed">Simple alarm</th></tr></thead>
         <tbody>${rows.map(([label, f]) => `<tr><th scope="row">${label}</th><td data-col="step">${f('step')}</td><td data-col="fixed">${f('fixed')}</td></tr>`).join('')}</tbody>
       </table></div>
-      <p class="hint">Both methods had their settings chosen on 2018 in the same way. A leak counts once, if it started 0 to 7 days before a visit.</p>
+      <p class="hint">Both methods had their settings chosen on 2018 in the same way, and both top lists are ranked by size of jump. A leak counts once, if it started 0 to 7 days before a visit.</p>
       <h2>Top five visits with this method</h2>
       <ol class="mini" data-queue></ol>`,
     init(node) {

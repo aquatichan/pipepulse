@@ -147,10 +147,12 @@
   /* Baseline rule: visit whenever night inflow is at or above a fixed level. */
   function fixedThreshold(rows, level, cfg = STEP) {
     const out = []; let last = -Infinity;
+    const series = stepSeries(rows.map(netOf), cfg);
     rows.forEach((r, i) => {
       const value = netOf(r);
       if (i >= FIRST_NIGHT && value >= level && i - last > cfg.cooldownNights) {
-        out.push({ date: r.date, index: i, value }); last = i;
+        /* excessM3h is only used to rank this rule's visits the same way as ours. */
+        out.push({ date: r.date, index: i, value, excessM3h: series[i].excess }); last = i;
       }
     });
     return out;

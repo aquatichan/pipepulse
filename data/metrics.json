@@ -59,9 +59,9 @@
       "precision": 0.41,
       "recall": 0.93,
       "topK": {
-        "4": 1,
-        "8": 2,
-        "10": 4,
+        "4": 4,
+        "8": 5,
+        "10": 7,
         "32": 13
       },
       "delaysDays": [
@@ -218,9 +218,9 @@
       "precision": 0.45,
       "recall": 0.79,
       "topK": {
-        "4": 0,
-        "8": 2,
-        "10": 3,
+        "4": 3,
+        "8": 5,
+        "10": 6,
         "33": 15
       },
       "delaysDays": [
@@ -381,6 +381,94 @@
       "randomAsGood": "131/10000"
     }
   ],
+  "sensitivity2019": [
+    {
+      "change": {},
+      "visits": 12,
+      "hits": 9,
+      "randomAsGood": "131/10000"
+    },
+    {
+      "change": {
+        "smoothNights": 1
+      },
+      "visits": 24,
+      "hits": 10,
+      "randomAsGood": "5398/10000"
+    },
+    {
+      "change": {
+        "smoothNights": 2
+      },
+      "visits": 24,
+      "hits": 11,
+      "randomAsGood": "3452/10000"
+    },
+    {
+      "change": {
+        "tauM3h": 15
+      },
+      "visits": 17,
+      "hits": 8,
+      "randomAsGood": "3933/10000"
+    },
+    {
+      "change": {
+        "tauM3h": 17
+      },
+      "visits": 9,
+      "hits": 7,
+      "randomAsGood": "259/10000"
+    },
+    {
+      "change": {
+        "gapNights": 4
+      },
+      "visits": 17,
+      "hits": 7,
+      "randomAsGood": "6160/10000"
+    },
+    {
+      "change": {
+        "cooldownNights": 14
+      },
+      "visits": 11,
+      "hits": 6,
+      "randomAsGood": "2650/10000"
+    },
+    {
+      "change": {
+        "refNights": 14
+      },
+      "visits": 13,
+      "hits": 10,
+      "randomAsGood": "61/10000"
+    },
+    {
+      "change": {
+        "refNights": 28
+      },
+      "visits": 16,
+      "hits": 9,
+      "randomAsGood": "1404/10000"
+    }
+  ],
+  "pumpCheck2019": {
+    "newRulePumpLeftIn": {
+      "visits": 13,
+      "hits": 9
+    },
+    "newRuleRetunedPumpLeftIn": {
+      "visits": 19,
+      "hits": 6
+    },
+    "firstVersionPumpSubtracted": {
+      "visits": 20,
+      "hits": 13,
+      "randomMean": 14.39
+    }
+  },
+  "fixedLevelNightsOver2019": 365,
   "firstVersion2019": {
     "note": "pump not subtracted, 21-day window",
     "visits": 16,
