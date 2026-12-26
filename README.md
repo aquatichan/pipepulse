@@ -136,7 +136,8 @@ Data and network model: BattLeDIM L-Town, Zenodo DOI 10.5281/zenodo.4017659, CC 
 
 AI assistants wrote code, tests, design and drafts under the entrant's direction:
 Muse (first build), Anthropic's Claude (the rebuild, including finding the pump
-error), and a GPT-generated image as early visual direction. Figures come from
+error), and a GPT-generated image as early visual direction. The voice in the demo video
+is AI-generated with ElevenLabs. Figures come from
 `scripts/evaluate.js` and the test suite. The validate, rank, state-uncertainty
 pattern is shared with the entrant's earlier projects TerraGauge and After
 Closure; the code here was written for this event.

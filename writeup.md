@@ -109,9 +109,11 @@ Watching night flow for leaks is established practice, and subtracting pumped wa
 
 ## AI tools
 
-AI assistants wrote code, tests, design and drafts under our direction: Muse for the first build, and Anthropic's Claude for the rebuild, the polish and the review, including finding the pump error. A GPT-generated image served as early visual direction.
+AI assistants wrote code, tests, design and drafts under our direction: Muse for the first build, and Anthropic's Claude for the rebuild, the polish and the review, including finding the pump error. A GPT-generated image served as early visual direction. The voice in the demo video is AI-generated with ElevenLabs.
 
 ## References
+
+The demo video shows Figure 5 of AL-Washali et al. (2019), reference 5, under CC BY 4.0. It is data from a different network, one with an intermittent supply.
 
 1. Vrachimis, S. G., et al. (2020). Dataset of BattLeDIM: Battle of the Leakage Detection and Isolation Methods. Zenodo. https://doi.org/10.5281/zenodo.4017659
 2. Vrachimis, S. G., et al. (2022). Battle of the Leakage Detection and Isolation Methods. *J. Water Resour. Plan. Manage.*, 148(12), 04022068. https://doi.org/10.1061/(ASCE)WR.1943-5452.0001601 (open copy: https://zenodo.org/records/6641304)
